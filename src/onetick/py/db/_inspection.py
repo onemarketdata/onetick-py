@@ -10,7 +10,6 @@ import pandas as pd
 
 import onetick.py as otp
 from onetick.py import configuration, utils
-from onetick.py import types as ott
 from onetick.py.core import db_constants
 from onetick.py.otq import otq
 from ..log import get_logger
@@ -168,18 +167,15 @@ class DB:
         LOGGER.info('access_info')
         # get parent name for derived databases, only parent databases will be listed by AccessInfo
         name, _, _ = self.name.partition('//')
-        node = (
-            otq.AccessInfo(info_type='DATABASES', show_for_all_users=False, deep_scan=deep_scan)
-            >> otq.WhereClause(where=f'DB_NAME = "{name}"')
-        )
-        graph = otq.GraphQuery(node)
+        data = otp.AccessInfo('databases', deep_scan=deep_scan, db=None)
+        data = data.where(data['DB_NAME'] == name)
         safe_params = _get_safe_params_for_running(self)
         if query_properties:
             safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
 
         run_kwargs = _check_common_run_kwargs(**run_kwargs)
 
-        df = otp.run(graph, username=username, **safe_params, **run_kwargs)
+        df = otp.run(data, username=username, **safe_params, **run_kwargs)
         if not df.empty:
             df = df.drop(columns='Time')
         if deep_scan:
@@ -236,15 +232,14 @@ class DB:
          'DAY_BOUNDARY_OFFSET': 0,
          'ALTERNATIVE_LOCATIONS': '...'}
         """
-        node = otq.DbShowConfig(db_name=self.name, config_type=config_type.upper())
-        graph = otq.GraphQuery(node)
+        data = otp.DbShowConfig(db_name=self.name, config_type=config_type)
         safe_params = _get_safe_params_for_running(self)
         if query_properties:
             safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
 
         run_kwargs = _check_common_run_kwargs(**run_kwargs)
 
-        df = otp.run(graph, **safe_params, **run_kwargs)
+        df = otp.run(data, **safe_params, **run_kwargs)
         if df.empty:
             raise ValueError(f"Can't get config for database '{self.name}'")
         df = df.drop(columns='Time')
@@ -503,15 +498,13 @@ class DB:
         else:
             kwargs['use_cache'] = True
 
-        eps = otq.DbShowLoadedTimeRanges(**kwargs).tick_type('ANY')
-        eps = eps >> otq.WhereClause(where='NUM_LOADED_PARTITIONS > 0')
+        data = otp.DbShowLoadedTimeRanges(**kwargs)
+        data = data.where(data['NUM_LOADED_PARTITIONS'] > 0)
         if only_last:
-            eps = eps >> otq.LastTick()
-
-        graph = otq.GraphQuery(eps)
+            data = data.last()
 
         run_kwargs = _check_common_run_kwargs(**run_kwargs)
-        result = otp.run(graph,
+        result = otp.run(data,
                          symbols=f'{self.name}::',
                          start=start,
                          end=end,
@@ -781,15 +774,15 @@ class DB:
     def _show_tick_types(self, date, timezone, use_cache, show_schema, query_properties=None, include_memdb=True,
                          **run_kwargs):
         LOGGER.info('_show_tick_types')
-        ep = otq.DbShowTickTypes(use_cache=use_cache,
-                                 show_schema=show_schema,
-                                 include_memdb=include_memdb)
+        data = otp.DbShowTickTypes(use_cache=use_cache,
+                                   show_schema=show_schema,
+                                   include_memdb=include_memdb)
         safe_params = _get_params_to_ignore_acl_violation()
         if query_properties:
             safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
 
         run_kwargs = _check_common_run_kwargs(**run_kwargs)
-        return otp.run(ep,
+        return otp.run(data,
                        symbols=f'{self.name}::',
                        date=date,
                        timezone=timezone,
@@ -1124,11 +1117,10 @@ class DB:
         1 2024-02-01 05:00:00  20240201  NATIVE_PLUS_GZIP               VALID    2024-02-01 05:00:00  ... \
                             826170303           3308  10603315515        2025-11-05 06:08:18                         -1
         """
-        node = otq.ShowArchiveStats()
-        graph = otq.GraphQuery(node)
+        data = otp.ShowArchiveStats()
 
         run_kwargs = _check_common_run_kwargs(**run_kwargs)
-        df = otp.run(graph,
+        df = otp.run(data,
                      symbols=f'{self.name}::',
                      start=start,
                      end=end,
@@ -1399,53 +1391,41 @@ def databases(
     4    2003-01-01            ALPHA_X            1             1         ...
     ...         ...                ...          ...           ...         ...
     """
-    show_db_list_kwargs = {}
-    if fetch_description is not None and otp.compatibility._is_show_db_list_show_description_supported():
-        show_db_list_kwargs['show_description'] = fetch_description
+    show_description = bool(fetch_description) and otp.compatibility._is_show_db_list_show_description_supported()
+    left = otp.ShowDbList(show_description=show_description, db=None)
 
     # PY-1540: using deep_scan=True leads to significant delay in query execution,
     # so setting it only if we want to get only readable databases
     # (without deep_scan=True parameter we may get wrong READ_ACCESS values)
     deep_scan = readable_only
-    node = otq.AccessInfo(info_type='DATABASES', show_for_all_users=False, deep_scan=deep_scan).tick_type('ANY')
+    right = otp.AccessInfo('databases', deep_scan=deep_scan, db=None)
     # if deep_scan=True, ACCESS_INFO may return several ticks
     # for the same database with different SERVER_ADDRESS values
     # so we get only the first tick
-    node = (
-        node >> otq.NumTicks(is_running_aggr=True, group_by='DB_NAME',
-                             all_fields_for_sliding=False, output_field_name='NUM_TICKS')
-        >> otq.WhereClause(where='NUM_TICKS = 1')
-        >> otq.Passthrough('NUM_TICKS', drop_fields=True)
-    )
+    right = right.agg({'NUM_TICKS': otp.agg.count()}, running=True, all_fields=True, group_by=['DB_NAME'])
+    right = right.where(right['NUM_TICKS'] == 1)
+    right.drop('NUM_TICKS', inplace=True)
     if readable_only:
-        node = node >> otq.WhereClause(where='READ_ACCESS = 1')
+        right = right.where(right['READ_ACCESS'] == 1)
+    if deep_scan:
+        # times bigger than datetime.max are not representable in python
+        max_dt = otp.dt(datetime.max)
+        for field in ('INTERVAL_START', 'INTERVAL_END'):
+            right = right.update({field: max_dt}, where=right[field] > max_dt)
 
-    right = node.set_node_name('RIGHT')
-
-    left = otq.ShowDbList(**show_db_list_kwargs).tick_type('ANY').set_node_name('LEFT')
-    join = otq.Join(
-        left_source='LEFT', join_type='LEFT_OUTER', join_criteria='LEFT.DATABASE_NAME = RIGHT.DB_NAME',
-        add_source_prefix=False,
-    )
-    left >> join << right  # pylint: disable=pointless-statement
-    node = join >> otq.Passthrough('LEFT.TIMESTAMP,RIGHT.TIMESTAMP', drop_fields=True)
-
-    # times bigger than datetime.max are not representable in python
-    max_dt = ott.value2str(datetime.max)
-    node = node >> otq.UpdateFields(set=f'INTERVAL_START={max_dt}',
-                                    where=f'not UNDEFINED("INTERVAL_START") and INTERVAL_START > {max_dt}')
-    node = node >> otq.UpdateFields(set=f'INTERVAL_END={max_dt}',
-                                    where=f'not UNDEFINED("INTERVAL_END") and INTERVAL_END > {max_dt}')
+    data = otp.join(left, right, on=left['DATABASE_NAME'] == right['DB_NAME'], how='left_outer',
+                    # keeping fields from SHOW_DB_LIST not listed in the schema (may differ in OneTick builds)
+                    keep_fields_not_in_schema=True)
 
     # sort alphabetically
-    node = node >> otq.OrderBy(order_by='DATABASE_NAME ASC')
+    data.sort('DATABASE_NAME', inplace=True)
 
     run_kwargs = _check_common_run_kwargs(**run_kwargs)
 
     safe_params = _get_safe_params_for_running(db=db, context=context)
     if query_properties:
         safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
-    dbs = otp.run(node, **safe_params, **run_kwargs)
+    dbs = otp.run(data, **safe_params, **run_kwargs)
     if as_table:
         return dbs
 
@@ -1535,35 +1515,28 @@ def derived_databases(
     Dict where keys are database names and values are :class:`DB <onetick.py.db._inspection.DB>` objects
     or :pandas:`pandas.DataFrame` object depending on ``as_table`` parameter.
     """
-    if start and end:
-        time_range = otq.ShowDerivedDbList.TimeRange.QUERY_TIME_INTERVAL
-    else:
-        time_range = otq.ShowDerivedDbList.TimeRange.CONFIGURED_TIME_INTERVAL
+    if selection_criteria != 'all' and not db:
+        raise ValueError(f"Parameter 'db' must be set when parameter 'selection_criteria' is '{selection_criteria}'")
 
-    selection_criteria = getattr(otq.ShowDerivedDbList.SelectionCriteria, selection_criteria.upper())
-    db_discovery_scope = getattr(otq.ShowDerivedDbList.DbDiscoveryScope, db_discovery_scope.upper())
-
-    if selection_criteria != otq.ShowDerivedDbList.SelectionCriteria.ALL and not db:
-        raise ValueError(f"Parameter 'db' must be set when parameter 'selection_criteria' is {selection_criteria}")
-
-    ep = otq.ShowDerivedDbList(
-        time_range=time_range,
+    data = otp.ShowDerivedDbList(
+        time_range='query_time_interval' if start and end else 'configured_time_interval',
         selection_criteria=selection_criteria,
         db_discovery_scope=db_discovery_scope,
+        db=db or otp.config.get('default_db', 'LOCAL'),
     )
-    ep = ep.tick_type('ANY')
 
     run_kwargs = _check_common_run_kwargs(**run_kwargs)
 
     if start and end:
-        db_name = db or otp.config.get('default_db', 'LOCAL')
-        dbs = otp.run(ep, symbols=f'{db_name}::', start=start, end=end, context=context,
+        dbs = otp.run(data, start=start, end=end, context=context,
                       query_properties=query_properties, **run_kwargs)
     else:
         safe_params = _get_safe_params_for_running(db, context)
+        # the database is already bound to the source as a part of the symbol
+        safe_params.pop('symbols')
         if query_properties:
             safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
-        dbs = otp.run(ep, **safe_params, **run_kwargs)
+        dbs = otp.run(data, **safe_params, **run_kwargs)
     if as_table:
         return dbs
     if len(dbs) == 0:

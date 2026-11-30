@@ -69,7 +69,7 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
 
     Returns
     -------
-        :py:class:`~onetick.py.Source`
+    :class:`~onetick.py.Source`
 
     Examples
     --------
@@ -116,8 +116,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
     ticks for 4 input ticks):
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3600])
-    >>> data = data.agg(dict(X_MEAN=otp.agg.average('X'),
-    ...                      X_STD=otp.agg.stddev('X')),
+    >>> data = data.agg({'X_MEAN': otp.agg.average('X'),
+    ...                  'X_STD': otp.agg.stddev('X')},
     ...                 running=True, bucket_interval=2)
     >>> otp.run(data)
                          Time  X_MEAN     X_STD
@@ -180,7 +180,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
     for each output column of this aggregation.
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4], Y=[10, 20, 30, 40])
-    >>> data = data.agg({'X_SUM': otp.agg.sum('X'), 'X_FIRST': otp.agg.first_tick()})
+    >>> data = data.agg({'X_SUM': otp.agg.sum('X'),
+    ...                  'X_FIRST': otp.agg.first_tick()})
     >>> otp.run(data)
             Time  X_FIRST.X  X_FIRST.Y  X_SUM
     0 2003-12-04          1         10     10
@@ -189,7 +190,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4], Y=[10, 20, 30, 40])
     >>> data = data.agg(
-    ...     {'X_SUM': otp.agg.sum('X'), 'X_FIRST': otp.agg.first_tick()},
+    ...     {'X_SUM': otp.agg.sum('X'),
+    ...      'X_FIRST': otp.agg.first_tick()},
     ...     bucket_interval=2, bucket_units='ticks',
     ... )
     >>> otp.run(data)
@@ -201,8 +203,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
     causing an arrival event are copied over to the output tick and the aggregation is added as another attribute:
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3600])
-    >>> data = data.agg(dict(X_MEAN=otp.agg.average('X'),
-    ...                      X_STD=otp.agg.stddev('X')),
+    >>> data = data.agg({'X_MEAN': otp.agg.average('X'),
+    ...                  'X_STD': otp.agg.stddev('X')},
     ...                 all_fields=True, running=True)
     >>> otp.run(data)
                          Time  X  X_MEAN     X_STD
@@ -214,8 +216,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
     ``all_fields`` parameter can be used when there is need to have all original fields in the output:
 
     >>> ticks = otp.Ticks(X=[3, 4, 1, 2])
-    >>> data = ticks.agg(dict(X_MEAN=otp.agg.average('X'),
-    ...                       X_STD=otp.agg.stddev('X')),
+    >>> data = ticks.agg({'X_MEAN': otp.agg.average('X'),
+    ...                   'X_STD': otp.agg.stddev('X')},
     ...                  all_fields=True)
     >>> otp.run(data)
             Time  X  X_MEAN     X_STD
@@ -223,8 +225,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
 
     There are different politics for ``all_fields`` parameter:
 
-    >>> data = ticks.agg(dict(X_MEAN=otp.agg.average('X'),
-    ...                       X_STD=otp.agg.stddev('X')),
+    >>> data = ticks.agg({'X_MEAN': otp.agg.average('X'),
+    ...                   'X_STD': otp.agg.stddev('X')},
     ...                  all_fields='last')
     >>> otp.run(data)
             Time  X  X_MEAN     X_STD
@@ -232,8 +234,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
 
     For low/high policies the field selected as input is set this way:
 
-    >>> data = ticks.agg(dict(X_MEAN=otp.agg.average('X'),
-    ...                       X_STD=otp.agg.stddev('X')),
+    >>> data = ticks.agg({'X_MEAN': otp.agg.average('X'),
+    ...                   'X_STD': otp.agg.stddev('X')},
     ...                  all_fields=otp.agg.low_tick(data['X']))
     >>> otp.run(data)
             Time  X  X_MEAN     X_STD
@@ -243,8 +245,8 @@ def agg(self: 'Source', aggs, *args, **kwargs) -> 'Source':
 
     >>> trades = otp.Ticks(PRICE=[194.65, 194.65, 194.65, 194.75, 194.75, 194.51, 194.70, 194.71, 194.75, 194.71])
     >>> trades = trades.agg({'COUNT': otp.agg.count(),
-    ...                     'FIRST_TIME': otp.agg.first_time(),
-    ...                     'LAST_TIME': otp.agg.last_time()},
+    ...                      'FIRST_TIME': otp.agg.first_time(),
+    ...                      'LAST_TIME': otp.agg.last_time()},
     ...                     bucket_units='flexible',
     ...                     bucket_end_condition=trades['PRICE'] < trades['PRICE'][-1])
     >>> otp.run(trades)
@@ -298,7 +300,7 @@ def low(self, *args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.low(['X'],2)      # OTdirective: snippet-name: Aggregations.low tick;
+    >>> data = data.low(['X'], 2)      # OTdirective: snippet-name: Aggregations.low tick;
     >>> otp.run(data)
                      Time  X
     0 2003-12-01 00:00:00  1
@@ -399,49 +401,33 @@ def distinct(self: 'Source', *args, **kwargs):
 
 
 # mimic=False for backward compatibility
-@copy_method(aggregations.functions.high_time, mimic=False, drop_examples=True)
+@copy_method(aggregations.functions.high_time, mimic=False)
 def high_time(self: 'Source', *args, **kwargs):
     """
-    Returns timestamp of tick with the highest value of input field
-
-        .. deprecated:: 1.14.5
-
-        Use :py:func:`.high_time` instead
-
-    See Also
+    Examples
     --------
-    :py:func:`.high_time`
-
+    >>> data = otp.Ticks(X=[1, 2, 4, 3], offset=[0, 1000, 1500, 3000])
+    >>> data = data.high_time(['X'])
+    >>> otp.run(data)
+            Time                   VALUE
+    0 2003-12-04 2003-12-01 00:00:01.500
     """
-    warnings.warn(
-        f"{self.__class__.__name__}.high_time deprecated. Use otp.agg.high_time instead",
-        FutureWarning,
-        stacklevel=2,
-    )
     aggr = aggregations.functions.high_time(*args, **kwargs)
     return aggr.apply(self, 'VALUE')
 
 
 # mimic=False for backward compatibility
-@copy_method(aggregations.functions.low_time, mimic=False, drop_examples=True)
+@copy_method(aggregations.functions.low_time, mimic=False)
 def low_time(self: 'Source', *args, **kwargs):
     """
-    Returns timestamp of tick with the lowest value of input field
-
-        .. deprecated:: 1.14.5
-
-        Use :py:func:`.low_time` instead
-
-    See Also
+    Examples
     --------
-    :py:func:`.low_time`
-
+    >>> data = otp.Ticks(X=[2, 1, 3, 4], offset=[0, 1000, 1500, 3000])
+    >>> data = data.low_time(['X'])
+    >>> otp.run(data)
+            Time               VALUE
+    0 2003-12-04 2003-12-01 00:00:01
     """
-    warnings.warn(
-        f"{self.__class__.__name__}.low_time deprecated. Use otp.agg.low_time instead",
-        FutureWarning,
-        stacklevel=2,
-    )
     aggr = aggregations.functions.low_time(*args, **kwargs)
     return aggr.apply(self, 'VALUE')
 
@@ -700,7 +686,7 @@ def process_by_group(
     -------
     :class:`Source`, tuple[:class:`Source`] or None:
 
-    See also
+    See Also
     --------
     **GROUP_BY** OneTick event processor
 
@@ -951,7 +937,7 @@ def prevailing_price(
         If set to True, the prevailing price at the query start time is assumed to be
         the price of the very first tick in this input time series.
 
-    See also
+    See Also
     --------
     **PREVAILING_PRICE** OneTick event processor
 
@@ -1087,7 +1073,7 @@ def ts_subtract(
     keep_zero_duration_ticks: bool
         When set to False (default), output ticks that last 0 time are discarded from the output.
 
-    See also
+    See Also
     --------
     **TS_SUBTRACT** OneTick event processor
 
@@ -1154,3 +1140,207 @@ def ts_subtract(
 
     result.schema.set(**{output_field_name: float})
     return result
+
+
+@copy_method(aggregations.functions.average)
+def average(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.average('X')
+    >>> otp.run(data)
+            Time    X
+    0 2003-12-04  2.5
+    """
+    pass
+
+
+@copy_method(aggregations.functions.correlation)
+def correlation(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(P=[1, 2, 3, 4], S=[10, 20, 30, 40])
+    >>> data = data.correlation('P', 'S')
+    >>> otp.run(data)
+            Time  CORRELATION
+    0 2003-12-04          1.0
+    """
+    pass
+
+
+@copy_method(aggregations.functions.count)
+def num_ticks(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.num_ticks()
+    >>> otp.run(data)
+            Time  VALUE
+    0 2003-12-04      4
+    """
+    pass
+
+
+@copy_method(aggregations.functions.first_time)
+def first_time(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
+    >>> data = data.first_time()
+    >>> otp.run(data)
+            Time      VALUE
+    0 2003-12-04 2003-12-01
+    """
+    pass
+
+
+@copy_method(aggregations.functions.last_time)
+def last_time(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
+    >>> data = data.last_time()
+    >>> otp.run(data)
+            Time               VALUE
+    0 2003-12-04 2003-12-01 00:00:03
+    """
+    pass
+
+
+@copy_method(aggregations.functions.max)
+def max(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.max('X')
+    >>> otp.run(data)
+            Time  X
+    0 2003-12-04  4
+    """
+    pass
+
+
+@copy_method(aggregations.functions.min)
+def min(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.min('X')
+    >>> otp.run(data)
+            Time  X
+    0 2003-12-04  1
+    """
+    pass
+
+
+@copy_method(aggregations.functions.median)
+def median(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.median('X')
+    >>> otp.run(data)
+            Time    X
+    0 2003-12-04  2.5
+    """
+    pass
+
+
+@copy_method(aggregations.functions.stddev)
+def stddev(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.stddev('X')
+    >>> otp.run(data)
+            Time         X
+    0 2003-12-04  1.118034
+    """
+    pass
+
+
+@copy_method(aggregations.functions.sum)
+def sum(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4])
+    >>> data = data.sum('X')
+    >>> otp.run(data)
+            Time   X
+    0 2003-12-04  10
+    """
+    pass
+
+
+@copy_method(aggregations.functions.tw_average)
+def tw_average(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
+    >>> data = data.tw_average('X')
+    >>> otp.run(data, start=otp.dt(2023, 4, 25), end=otp.dt(2023, 4, 25) + otp.Second(4))
+                     Time      X
+    0 2023-04-25 00:00:04  2.625
+    """
+    pass
+
+
+@copy_method(aggregations.functions.variance)
+def variance(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(X=[1, 2, 3, 3, 4])
+    >>> data = data.variance('X', biased=False)
+    >>> otp.run(data)
+            Time  VARIANCE
+    0 2003-12-04       1.3
+
+    >>> data = otp.Ticks(X=[1, 2, 3, 3, 4])
+    >>> data = data.variance('X', biased=True)
+    >>> otp.run(data)
+            Time  VARIANCE
+    0 2003-12-04      1.04
+    """
+    pass
+
+
+@copy_method(aggregations.functions.vwap)
+def vwap(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks(P=[1, 2, 3, 4], S=[10, 20, 30, 40])
+    >>> data = data.vwap('P', 'S')
+    >>> otp.run(data)
+            Time  VWAP
+    0 2003-12-04   3.0
+    """
+    pass
+
+
+@copy_method(aggregations.functions.generic)
+def generic(self: 'Source', *args, **kwargs):
+    """
+    Examples
+    --------
+    >>> data = otp.Ticks({'A': [1, 2, 3]})
+    >>> def agg_fun(source):
+    ...     return source.agg({'X': otp.agg.count()})
+    >>> data = data.generic(agg_fun)
+    >>> otp.run(data)
+            Time  X
+    0 2003-12-04  3
+    """
+    pass

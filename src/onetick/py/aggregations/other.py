@@ -50,6 +50,7 @@ class First(_AggregationTSType, _ExpectLargeInts, _ExpectDecimals):
 class FirstTime(_AggregationTSType):
     NAME = "FIRST_TIME"
     EP = otq.FirstTime
+    DEFAULT_APPLY_NAME = 'VALUE'
     FIELDS_TO_SKIP = ["column_name"]
 
     def __init__(self, *args, **kwargs):
@@ -59,6 +60,7 @@ class FirstTime(_AggregationTSType):
 class LastTime(_AggregationTSType):
     NAME = "LAST_TIME"
     EP = otq.LastTime
+    DEFAULT_APPLY_NAME = 'VALUE'
     FIELDS_TO_SKIP = ["column_name"]
 
     def __init__(self, *args, **kwargs):

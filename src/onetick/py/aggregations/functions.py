@@ -88,9 +88,9 @@ def compute(*args, **kwargs):
     """
     Generate object that collects aggregations.
 
-    See also
+    See Also
     --------
-    **COMPUTE** OneTick event processor
+    | **COMPUTE** OneTick event processor
 
     Examples
     --------
@@ -122,9 +122,9 @@ def max(*args, **kwargs):
     """
     Return maximum value of input ``column``
 
-    See also
+    See Also
     --------
-    **HIGH** OneTick event processor
+    | **HIGH** OneTick event processor
 
     Examples
     --------
@@ -146,9 +146,9 @@ def min(*args, **kwargs):
     """
     Return minimum value of input ``column``.
 
-    See also
+    See Also
     --------
-    **LOW** OneTick event processor
+    | **LOW** OneTick event processor
 
     Examples
     --------
@@ -171,9 +171,9 @@ def high_tick(*args, **kwargs):
     """
     Select ``n`` ticks with the highest values in the ``column`` field.
 
-    See also
+    See Also
     --------
-    **HIGH_TICK** OneTick event processor
+    | **HIGH_TICK** OneTick event processor
 
     Examples
     --------
@@ -197,9 +197,9 @@ def low_tick(*args, **kwargs):
     """
     Select ``n`` ticks with the lowest values in the ``column`` field.
 
-    See also
+    See Also
     --------
-    **LOW_TICK** OneTick event processor
+    | **LOW_TICK** OneTick event processor
 
     Examples
     --------
@@ -222,9 +222,9 @@ def high_time(*args, **kwargs):
     """
     Returns timestamp of tick with highest value of input field.
 
-    See also
+    See Also
     --------
-    **HIGH_TIME** OneTick event processor
+    | **HIGH_TIME** OneTick event processor
 
     Examples
     --------
@@ -246,9 +246,9 @@ def low_time(*args, **kwargs):
     """
     Returns timestamp of tick with lowest value of input field.
 
-    See also
+    See Also
     --------
-    **LOW_TIME** OneTick event processor
+    | **LOW_TIME** OneTick event processor
 
     Examples
     --------
@@ -271,9 +271,9 @@ def first(*args, **kwargs):
     """
     Return first value of input field.
 
-    See also
+    See Also
     --------
-    **FIRST** OneTick event processor
+    | **FIRST** OneTick event processor
 
     Examples
     --------
@@ -297,9 +297,9 @@ def last(*args, **kwargs):
     """
     Return last value of input field.
 
-    See also
+    See Also
     --------
-    **LAST** OneTick event processor
+    | **LAST** OneTick event processor
 
     Examples
     --------
@@ -321,9 +321,9 @@ def first_time(*args, **kwargs):
     """
     Return timestamp of first tick.
 
-    See also
+    See Also
     --------
-    **FIRST_TIME** OneTick event processor
+    | **FIRST_TIME** OneTick event processor
 
     Examples
     --------
@@ -345,9 +345,9 @@ def last_time(*args, **kwargs):
     """
     Return timestamp of last tick.
 
-    See also
+    See Also
     --------
-    **LAST_TIME** OneTick event processor
+    | **LAST_TIME** OneTick event processor
 
     Examples
     --------
@@ -367,9 +367,9 @@ def count(*args, **kwargs):
     """
     Returns number of ticks.
 
-    See also
+    See Also
     --------
-    **NUM_TICKS** OneTick event processor
+    | **NUM_TICKS** OneTick event processor
 
     Examples
     --------
@@ -400,9 +400,9 @@ def vwap(*args, **kwargs):
     """
     Returns volume weighted average price.
 
-    See also
+    See Also
     --------
-    **VWAP** OneTick event processor
+    | **VWAP** OneTick event processor
 
     Examples
     --------
@@ -430,9 +430,9 @@ def correlation(*args, **kwargs):
     column_name_2: str
         The name of the field in the input stream whose value is to be used by the aggregation
 
-    See also
+    See Also
     --------
-    **CORRELATION** OneTick event processor
+    | **CORRELATION** OneTick event processor
 
     Examples
     --------
@@ -466,9 +466,9 @@ def first_tick(*args, **kwargs):
     """
     Select the first ``n`` ticks.
 
-    See also
+    See Also
     --------
-    **FIRST_TICK** OneTick event processor
+    | **FIRST_TICK** OneTick event processor
 
     Examples
     --------
@@ -489,9 +489,9 @@ def last_tick(*args, **kwargs):
     """
     Select the last ``n`` ticks.
 
-    See also
+    See Also
     --------
-    **LAST_TICK** OneTick event processor
+    | **LAST_TICK** OneTick event processor
 
     Examples
     --------
@@ -520,9 +520,9 @@ def distinct(*args, **kwargs):
         If set to true, output ticks will contain only key fields. Otherwise, output ticks will contain all fields
         of an input tick in which a given distinct combination of key values was first encountered.
 
-    See also
+    See Also
     --------
-    **DISTINCT** OneTick event processor
+    | **DISTINCT** OneTick event processor
 
     Examples
     --------
@@ -546,9 +546,9 @@ def sum(*args, **kwargs):
     r"""
     Implement sum aggregation.
 
-    See also
+    See Also
     --------
-    **SUM** OneTick event processor
+    | **SUM** OneTick event processor
 
     Examples
     --------
@@ -592,9 +592,9 @@ def average(*args, **kwargs):
     """
     Implement average aggregation.
 
-    See also
+    See Also
     --------
-    **AVERAGE** OneTick event processor
+    | **AVERAGE** OneTick event processor
 
     Examples
     --------
@@ -612,7 +612,7 @@ def mean(*args, **kwargs):
     """
     Implement average aggregation.
 
-    See also
+    See Also
     --------
     | :func:`average`
     | **AVERAGE** OneTick event processor
@@ -637,9 +637,9 @@ def stddev(*args, **kwargs):
     """
     Implement standard deviation aggregation.
 
-    See also
+    See Also
     --------
-    **STDDEV** OneTick event processor
+    | **STDDEV** OneTick event processor
 
     Examples
     --------
@@ -661,9 +661,9 @@ def tw_average(*args, **kwargs):
     """
     Returns time weighted average of input field.
 
-    See also
+    See Also
     --------
-    **TW_AVERAGE** OneTick event processor
+    | **TW_AVERAGE** OneTick event processor
 
     Examples
     --------
@@ -693,9 +693,9 @@ def median(*args, **kwargs):
     """
     Implement median aggregation.
 
-    See also
+    See Also
     --------
-    **MEDIAN** OneTick event processor
+    | **MEDIAN** OneTick event processor
 
     Examples
     --------
@@ -715,7 +715,7 @@ def ob_snapshot(*args, **kwargs):
     Returns the order book state at the end of each bucket interval:
     the price, the size, the side, and the time of the last update for a specified number of order book levels.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObSnapshot`
     | **OB_SNAPSHOT** OneTick event processor
@@ -742,7 +742,7 @@ def ob_snapshot_wide(*args, **kwargs):
     Returns a side by side order book state at the end of each interval:
     the price, the size, and the time of the last update for a specified number of order book levels.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObSnapshotWide`
     | **OB_SNAPSHOT_WIDE** OneTick event processor
@@ -770,7 +770,7 @@ def ob_snapshot_flat(*args, **kwargs):
     Returns the snapshot for a specified number of book levels as a single tick
     with multiple field groups corresponding to book levels.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObSnapshotFlat`
     | **OB_SNAPSHOT_FLAT** OneTick event processor
@@ -792,7 +792,7 @@ def ob_summary(*args, **kwargs):
     Computes summary statistics, such as:
     VWAP, best and worst price, total size, and number of levels, for one or both sides of an order book.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObSummary`
     | **OB_SUMMARY** OneTick event processor
@@ -815,7 +815,7 @@ def ob_size(*args, **kwargs):
     r"""
     Returns the total size for a specified number of order book levels at the end of each bucket interval.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObSize`
     | **OB_SIZE** OneTick event processor
@@ -853,7 +853,7 @@ def ob_vwap(*args, **kwargs):
     r"""
     Returns the size-weighted price computed over a specified number of order book levels at the end of each interval.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObVwap`
     | **OB_VWAP** OneTick event processor
@@ -895,7 +895,7 @@ def ob_num_levels(*args, **kwargs):
     ----
     This EP supports only seconds as ``bucket_interval``.
 
-    See also
+    See Also
     --------
     | :func:`onetick.py.ObNumLevels`
     | **OB_NUM_LEVELS** OneTick event processor
@@ -954,9 +954,9 @@ def generic(*args, **kwargs):
     Some functions may be not supported in ``query_fun``.
     For example, :py:func:`~onetick.py.join` and :py:meth:`~onetick.py.Source.rename`.
 
-    See also
+    See Also
     --------
-    **GENERIC_AGGREGATION** OneTick event processor
+    | **GENERIC_AGGREGATION** OneTick event processor
 
     Examples
     --------
@@ -1094,9 +1094,9 @@ def option_price(*args, **kwargs):
         Specifies whether all input tick fields should be present in the output ticks when ``running`` is set to True.
         Default: False.
 
-    See also
+    See Also
     --------
-    **OPTION_PRICE** OneTick event processor
+    | **OPTION_PRICE** OneTick event processor
 
     Examples
     ---------
@@ -1547,9 +1547,9 @@ def ranking(*args, **kwargs):
 
     Does not change the order of the ticks.
 
-    See also
+    See Also
     --------
-    **RANKING** OneTick event processor
+    | **RANKING** OneTick event processor
 
     Parameters
     ----------
@@ -1572,24 +1572,24 @@ def ranking(*args, **kwargs):
 
     Examples
     --------
-    >>> t = otp.Ticks({'A': [1, 2, 3]})
-    >>> t = t.ranking('A')
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3]})
+    >>> data = data.ranking('A')
+    >>> otp.run(data)
                          Time  A  RANKING
     0 2003-12-01 00:00:00.000  1        3
     1 2003-12-01 00:00:00.001  2        2
     2 2003-12-01 00:00:00.002  3        1
 
-    >>> t = otp.Ticks({'A': [1, 2, 3]})
-    >>> t = t.ranking({'A': 'asc'})
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3]})
+    >>> data = data.ranking({'A': 'asc'})
+    >>> otp.run(data)
                          Time  A  RANKING
     0 2003-12-01 00:00:00.000  1        1
     1 2003-12-01 00:00:00.001  2        2
     2 2003-12-01 00:00:00.002  3        3
 
-    >>> t = otp.Ticks({'A': [1, 2, 2, 3, 2, 1]})
-    >>> otp.run(t.ranking({'A': 'asc'}, show_rank_as='percent_lt_values', include_tick=True))
+    >>> data = otp.Ticks({'A': [1, 2, 2, 3, 2, 1]})
+    >>> otp.run(data.ranking({'A': 'asc'}, show_rank_as='percent_lt_values', include_tick=True))
                          Time  A    RANKING
     0 2003-12-01 00:00:00.000  1  66.666667
     1 2003-12-01 00:00:00.001  2  16.666667
@@ -1598,7 +1598,7 @@ def ranking(*args, **kwargs):
     4 2003-12-01 00:00:00.004  2  16.666667
     5 2003-12-01 00:00:00.005  1  66.666667
 
-    >>> otp.run(t.ranking({'A': 'asc'}, show_rank_as='percent_lt_values', include_tick=False))
+    >>> otp.run(data.ranking({'A': 'asc'}, show_rank_as='percent_lt_values', include_tick=False))
                          Time  A  RANKING
     0 2003-12-01 00:00:00.000  1     80.0
     1 2003-12-01 00:00:00.001  2     20.0
@@ -1622,9 +1622,9 @@ def variance(*args, **kwargs):
     biased: bool
         Switches between biased and unbiased variance calculation.
 
-    See also
+    See Also
     --------
-    **VARIANCE** OneTick event processor
+    | **VARIANCE** OneTick event processor
 
     Examples
     --------
@@ -1665,9 +1665,9 @@ def percentile(*args, **kwargs):
 
     A new field **QUANTILE** with the quantile number is added.
 
-    See also
+    See Also
     --------
-    **PERCENTILE** OneTick event processor
+    | **PERCENTILE** OneTick event processor
 
     Parameters
     ----------
@@ -1690,43 +1690,43 @@ def percentile(*args, **kwargs):
 
     Examples
     --------
-    >>> t = otp.Ticks({'A': [1, 2, 3, 4]})
-    >>> t = t.percentile(['A'])
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3, 4]})
+    >>> data = data.percentile(['A'])
+    >>> otp.run(data)
             Time  A  QUANTILE
     0 2003-12-04  2         1
 
     You can also pass column:
 
-    >>> t = otp.Ticks({'A': [1, 2, 3, 4]})
-    >>> t = t.percentile([t['A']])
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3, 4]})
+    >>> data = data.percentile([data['A']])
+    >>> otp.run(data)
             Time  A  QUANTILE
     0 2003-12-04  2         1
 
     Change number of quantiles:
 
-    >>> t = otp.Ticks({'A': [1, 2, 3, 4]})
-    >>> t = t.percentile(['A'], number_of_quantiles=3)
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3, 4]})
+    >>> data = data.percentile(['A'], number_of_quantiles=3)
+    >>> otp.run(data)
             Time  A  QUANTILE
     0 2003-12-04  3         1
     1 2003-12-04  2         2
 
     Or change default comparison order:
 
-    >>> t = otp.Ticks({'A': [1, 2, 3, 4]})
-    >>> t = t.percentile([('A', 'asc')], number_of_quantiles=3)
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3, 4]})
+    >>> data = data.percentile([('A', 'asc')], number_of_quantiles=3)
+    >>> otp.run(data)
             Time  A  QUANTILE
     0 2003-12-04  2         1
     1 2003-12-04  3         2
 
     You can also change output column name via ``output_field_names`` parameter:
 
-    >>> t = otp.Ticks({'A': [1, 2, 3, 4]})
-    >>> t = t.percentile(['A'], output_field_names=['B'])
-    >>> otp.run(t)
+    >>> data = otp.Ticks({'A': [1, 2, 3, 4]})
+    >>> data = data.percentile(['A'], output_field_names=['B'])
+    >>> otp.run(data)
             Time  B  QUANTILE
     0 2003-12-04  2         1
     """
@@ -1751,9 +1751,9 @@ def find_value_for_percentile(*args, **kwargs):
 
     For more details, see `Percentile rank <https://en.wikipedia.org/wiki/Percentile_rank>`_.
 
-    See also
+    See Also
     --------
-    **FIND_VALUE_FOR_PERCENTILE** OneTick event processor
+    | **FIND_VALUE_FOR_PERCENTILE** OneTick event processor
 
     Parameters
     ----------
@@ -1776,8 +1776,8 @@ def find_value_for_percentile(*args, **kwargs):
     .. testcode::
        :skipif: not otp.compatibility._is_find_value_for_percentile_supported()
 
-       t = otp.Ticks({'A': [1, 2, 3, 4]})
-       data = t.find_value_for_percentile('A', 50, 'interpolated_value')
+       data = otp.Ticks({'A': [1, 2, 3, 4]})
+       data = data.find_value_for_percentile('A', 50, 'interpolated_value')
        df = otp.run(data)
        print(df)
 
@@ -1791,7 +1791,8 @@ def find_value_for_percentile(*args, **kwargs):
     .. testcode::
        :skipif: not otp.compatibility._is_find_value_for_percentile_supported()
 
-       data = t.find_value_for_percentile('A', 50, 'first_value_with_ge_percentile')
+       data = otp.Ticks({'A': [1, 2, 3, 4]})
+       data = data.find_value_for_percentile('A', 50, 'first_value_with_ge_percentile')
        df = otp.run(data)
        print(df)
 
@@ -1805,7 +1806,8 @@ def find_value_for_percentile(*args, **kwargs):
     .. testcode::
        :skipif: not otp.compatibility._is_find_value_for_percentile_supported()
 
-       data = t.agg({
+       data = otp.Ticks({'A': [1, 2, 3, 4]})
+       data = data.agg({
            'X': otp.agg.find_value_for_percentile('A', 50, 'interpolated_value'),
            'COUNT': otp.agg.count(),
        })
@@ -1848,9 +1850,9 @@ def exp_w_average(*args, **kwargs):
     Once the weights are known, the average is found using the formula ``sum(weight*value)/sum(weight)``,
     where the sum is computed across all data points.
 
-    See also
+    See Also
     --------
-    **EXP_W_AVERAGE** OneTick event processor
+    | **EXP_W_AVERAGE** OneTick event processor
 
     Examples
     --------
@@ -1907,9 +1909,9 @@ def exp_tw_average(*args, **kwargs):
     where **Lambda** is a constant, **end_time** represents end time of the bucket,
     and **t** represents the timestamp of that infinitely small time interval.
 
-    See also
+    See Also
     --------
-    **EXP_TW_AVERAGE** OneTick event processor
+    | **EXP_TW_AVERAGE** OneTick event processor
 
     Examples
     --------
@@ -1952,9 +1954,9 @@ def standardized_moment(*args, **kwargs):
     The standardized moment of degree **k** is defined
     as the expected value of the expression ``((X - mean) / stddev)^k``.
 
-    See also
+    See Also
     --------
-    **STANDARDIZED_MOMENT** OneTick event processor
+    | **STANDARDIZED_MOMENT** OneTick event processor
 
     Examples
     --------
@@ -1988,9 +1990,9 @@ def portfolio_price(*args, **kwargs):
 
     For each bucket, computes weighted portfolio price.
 
-    See also
+    See Also
     --------
-    **PORTFOLIO_PRICE** OneTick event processor
+    | **PORTFOLIO_PRICE** OneTick event processor
 
     Examples
     --------
@@ -2045,9 +2047,9 @@ def multi_portfolio_price(*args, **kwargs):
 
     For each bucket, computes weighted portfolio price for multiple portfolios.
 
-    See also
+    See Also
     --------
-    **MULTI_PORTFOLIO_PRICE** OneTick event processor
+    | **MULTI_PORTFOLIO_PRICE** OneTick event processor
 
     Examples
     --------
@@ -2139,9 +2141,9 @@ def return_ep(*args, **kwargs):
       of interval or, if no such tick is present, the ending price of the previous interval. The ending price
       for the interval is taken from the last tick observed in the stream up to the end of the interval.
 
-    See also
+    See Also
     --------
-    **RETURN** OneTick event processor
+    | **RETURN** OneTick event processor
 
     Examples
     --------
@@ -2203,9 +2205,9 @@ def implied_vol(*args, **kwargs):
     *EXPIRATION_DATE* is in ``YYYYMMDD`` format, a string in case of a symbol parameter and an integer
     in case of a tick attribute.
 
-    See also
+    See Also
     --------
-    **IMPLIED_VOL** OneTick event processor
+    | **IMPLIED_VOL** OneTick event processor
 
     Examples
     --------
@@ -2275,9 +2277,9 @@ def linear_regression(*args, **kwargs):
     by the formula: ``Y = SLOPE * X + INTERCEPT``,
     where ``SLOPE`` and ``INTERCEPT`` are the calculated output parameters.
 
-    See also
+    See Also
     --------
-    **LINEAR_REGRESSION** OneTick event processor
+    | **LINEAR_REGRESSION** OneTick event processor
 
     Examples
     --------
@@ -2306,9 +2308,9 @@ def partition_evenly_into_groups(*args, **kwargs):
      by the specified field (``field_to_partition``) in a way that the sums
      of the specified weight fields (``weight_field``) in each group are as close as possible.
 
-    See also
+    See Also
     --------
-    **PARTITION_EVENLY_INTO_GROUPS** OneTick event processor
+    | **PARTITION_EVENLY_INTO_GROUPS** OneTick event processor
 
     Examples
     --------
@@ -2345,7 +2347,7 @@ def tw_spread(*args, **kwargs):
     positive_spread_only: bool
         When set to True (default), only ticks with positive spread will be used in the computation.
 
-    See also
+    See Also
     --------
     | **TW_SPREAD** OneTick event processor
     | :func:`tw_average`
@@ -2410,9 +2412,9 @@ def order_by_aggr(*args, **kwargs):
     For each bucket propagates at most ``num_ticks`` sorted ticks,
     where sorting is done using the specified set of ``order_by`` fields.
 
-    See also
+    See Also
     --------
-    **ORDER_BY_AGGR** OneTick event processor
+    | **ORDER_BY_AGGR** OneTick event processor
 
     Parameters
     ----------
@@ -2502,9 +2504,9 @@ def correlation_by_rank(*args, **kwargs):
         Can be set if input fields contains ranks (see :func:`ranking`).
         Default is False.
 
-    See also
+    See Also
     --------
-    **CORRELATION_BY_RANK** OneTick event processor
+    | **CORRELATION_BY_RANK** OneTick event processor
 
     Examples
     --------

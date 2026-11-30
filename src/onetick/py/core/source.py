@@ -1736,6 +1736,15 @@ class Source:
         correlation_by_rank,
         prevailing_price,
         ts_subtract,
+        correlation,
+        num_ticks,
+        first_time, last_time,
+        max, min,
+        average, median, stddev, sum,
+        tw_average,
+        variance,
+        vwap,
+        generic,
     )
     from ._source.source_methods.joins import (  # type: ignore[misc]
         _process_keep_time_param,

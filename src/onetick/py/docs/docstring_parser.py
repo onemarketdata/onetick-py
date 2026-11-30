@@ -1,7 +1,6 @@
 import re
 
 from collections import OrderedDict
-from inspect import Parameter
 from textwrap import dedent
 
 
@@ -94,9 +93,9 @@ class Docstring:
 
         return res
 
-    def update(self, other: 'Docstring'):
+    def update(self, other: 'Docstring', merge_sections=None):
+        merge_sections = merge_sections or []
         for key, value in other.docstring.items():
-
             content = value.split('\n')
             if key == 'Description':
                 content = content[1:]
@@ -106,7 +105,8 @@ class Docstring:
                 content = content[2:]
 
             if key in self.docstring:
-                self.docstring.pop(key)
+                if key not in merge_sections:
+                    self.docstring.pop(key)
 
             for line in content:
-                self[key] = line[len(self.indentation):]
+                self[key] = line[len(other.indentation):]

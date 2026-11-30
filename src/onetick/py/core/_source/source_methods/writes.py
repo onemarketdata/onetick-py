@@ -286,9 +286,7 @@ def write(
             # WRITE_TO_ONETICK_DB use DAY_BOUNDARY_TZ and DAY_BOUNDARY_OFFSET
             # to check tick timestamp is out of range or not
             # so we mimic it here with THROW event processor
-            src = otp.Source(otq.DbShowConfig(str(db), 'DB_TIME_INTERVALS'), schema={
-                'DAY_BOUNDARY_TZ': int, 'DAY_BOUNDARY_OFFSET': int, 'START_DATE': int, 'END_DATE': int,
-            })
+            src = otp.DbShowConfig(db_name=str(db), config_type='db_time_intervals')
 
             # Filter not relevant locator time intervals
             src, _ = src[

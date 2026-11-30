@@ -10,6 +10,22 @@
 
 ### Removed
 
+## [1.223.0] - 2026-11-30
+
+### Added
+
+- Added manual Claude code review
+- Added `otp.AccessInfo`, `otp.DbShowConfig`, `otp.DbShowLoadedTimeRanges`, `otp.DbShowTickTypes`,
+  `otp.ShowArchiveStats`, `otp.ShowDbList` and `otp.ShowDerivedDbList`
+- Support all `otp.agg` aggregations as `otp.Source` methods
+- Added `CLAUDE.md`
+
+### Changed
+
+### Fixed
+
+### Removed
+
 ## [1.222.0] - 2026-11-23
 
 ### Added

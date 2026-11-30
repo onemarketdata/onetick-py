@@ -1729,8 +1729,7 @@ class TestSourceLowTime:
             data = data.agg({"PRICE": otp.agg.low_time(column="PRICE")})
             result_column = "PRICE"
         else:
-            with pytest.warns(FutureWarning):
-                data = data.low_time("PRICE")
+            data = data.low_time("PRICE")
             result_column = "VALUE"
 
         data.ST = data._START_TIME
@@ -1752,8 +1751,7 @@ class TestSourceLowTime:
     def test_low_time_2(self, selection, expected_offset):
         data = otp.Ticks({"x": [2, 15, 9, 2], "offset": [0, 5, 11, 17]})
 
-        with pytest.warns(FutureWarning):
-            data = data.low_time("x", selection=selection)
+        data = data.low_time("x", selection=selection)
         data.ST = data._START_TIME
         data.ET = data._END_TIME
 

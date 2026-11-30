@@ -1,8 +1,8 @@
 from typing import Union, Optional, TYPE_CHECKING, Literal
 from collections.abc import Callable
-
 from functools import wraps
 from inspect import Signature, Parameter
+
 from onetick.py.core.column import Column
 from onetick.py.core.column_operations.base import Operation, OnetickParameter
 from onetick.py.core._source._symbol_param import _SymbolParamColumn
@@ -1011,7 +1011,7 @@ class DocMetaclass(type):
         return cls
 
 
-def copy_method(obj, mimic=True, drop_examples=False):
+def copy_method(obj, mimic=True, merge_sections=None, add_see_also_link=True):
     """
     Decorator to copy aggregation function as method
 
@@ -1028,16 +1028,18 @@ def copy_method(obj, mimic=True, drop_examples=False):
         donor aggregation function
     mimic: bool, default=True
         flag to execute decorated function or not
-    drop_examples: bool
-        Can be used to drop examples from ``obj`` docstring.
+    merge_sections: list
+        Can be used to merge sections from ``obj`` docstring.
+        Otherwise sections from function will override them.
+    add_see_also_link: bool
+        Adds the link to underlying ``obj`` to See Also section.
     """
+    merge_sections = merge_sections or []
 
     doc = obj.__doc__ or ''
     params = [Parameter(name='self',
                         kind=Parameter.POSITIONAL_OR_KEYWORD)] + list(Signature.from_callable(obj).parameters.values())
     doc = Docstring(doc)
-    if drop_examples and 'Examples' in doc.docstring:
-        doc.docstring.pop('Examples')
 
     def _decorator(fun):
         @wraps(fun)
@@ -1049,7 +1051,17 @@ def copy_method(obj, mimic=True, drop_examples=False):
                 return fun(self, *args, **kwargs)
         fun_doc = fun.__doc__ or ''
         fun_doc = Docstring(fun_doc)
-        doc.update(fun_doc)
+        doc.update(fun_doc, merge_sections=merge_sections)
+        if add_see_also_link:
+            doc.update(
+                Docstring(
+                    f"""
+                    See Also
+                    --------
+                    | :func:`otp.agg.{fun.__name__} <onetick.py.agg.{fun.__name__}>`
+                    """
+                ),
+                merge_sections=['See Also'])
         _inner.__signature__ = Signature(parameters=params, return_annotation='Source')
         _inner.__doc__ = doc.build()
         return _inner

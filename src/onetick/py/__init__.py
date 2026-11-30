@@ -188,7 +188,9 @@ from onetick.py.sources import (Tick, TTicks, Ticks, Orders, Trades, NBBO, Quote
                                 by_symbol, ODBC, SplitQueryOutputBySymbol, DataFile, PointInTime, RefData,
                                 ReadSnapshot, ShowSnapshotList, FindSnapshotSymbols,
                                 ReadFromDataFrame, LoadTicksFromDataFrame, ReadFromKdb, ReadFromIceberg,
-                                ShowEpList, ShowEpInfo, ShowFunctionList, ShowSymbologyList)
+                                ShowEpList, ShowEpInfo, ShowFunctionList, ShowSymbologyList,
+                                AccessInfo, DbShowConfig, DbShowLoadedTimeRanges, DbShowTickTypes, ShowArchiveStats,
+                                ShowDbList, ShowDerivedDbList)
 from onetick.py.utils import adaptive, range, perf
 from onetick.py.session import Session, TestSession, Config, Locator, HTTPSession, ACL
 from onetick.py.servers import RemoteTS, LoadBalancing, FaultTolerance

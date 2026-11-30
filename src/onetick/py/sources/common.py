@@ -109,6 +109,45 @@ def update_node_tick_type(
     src.tick_type(str_db)
 
 
+def _get_symbol_with_db(db: type[utils.adaptive] | None | str, symbol: type[utils.adaptive] | None | str | Source):
+    """
+    Get the symbol name with the database name to bind to the graph node of the source.
+
+    Some event processors (e.g. DB/SHOW_TICK_TYPES, DB/SHOW_LOADED_TIME_RANGES, SHOW_DERIVED_DB_LIST)
+    take the database name only from the symbol name (``<db_name>::`` or ``<db_name>::<some symbol name>``),
+    the database set in the tick type of the graph node is ignored.
+    So for such event processors the database is specified as a part of the bound symbol.
+
+    Returns ``<db>::<symbol>`` if both ``db`` and ``symbol`` are set, ``<db>::`` if only ``db`` is set,
+    ``symbol`` if only ``symbol`` is set (it must contain the database name)
+    and :py:class:`onetick.py.adaptive` if nothing is set (the symbols from otp.run will be used).
+    If ``symbol`` is not a string (e.g. :class:`otp.Source <onetick.py.Source>` or a list),
+    it is returned as is, and ``db`` can't be set in this case.
+    """
+    db_is_set = db is not None and db is not utils.adaptive
+
+    if symbol is None or symbol is utils.adaptive:
+        return f'{db}::' if db_is_set else utils.adaptive
+
+    if not isinstance(symbol, str):
+        if db_is_set:
+            raise ValueError("Parameter 'db' can't be set if parameter 'symbol' is not a string")
+        return symbol
+
+    if db_is_set:
+        if '::' in symbol:
+            raise ValueError(f"Parameter 'symbol' ('{symbol}') can't have the database name "
+                             "if parameter 'db' is set")
+        return f'{db}::{symbol}'
+
+    if '::' not in symbol:
+        raise ValueError(
+            f"Parameter 'symbol' ('{symbol}') must have the database name "
+            "(<db_name>::[<symbol name>]) if parameter 'db' is not set"
+        )
+    return symbol
+
+
 def _common_passthrough_base_ep(db, tick_type):
     src = Source(otq.Passthrough(fields="SYMBOL_NAME,TICK_TYPE", drop_fields=True))
     update_node_tick_type(src, tick_type, db)
