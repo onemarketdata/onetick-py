@@ -25,5 +25,7 @@ from .iceberg import ReadFromIceberg
 
 from .helpers import ShowEpList, ShowEpInfo, ShowFunctionList
 from .access_info import AccessInfo
-from .db_inspection import DbShowConfig, DbShowLoadedTimeRanges, DbShowTickTypes, ShowArchiveStats
+from .db_inspection import (DbShowConfig, DbShowLoadedTimeRanges, DbShowTickTypes, ShowArchiveStats,
+                            DbShowCorrectionStatus, DbShowDefaultTickTypes, DbShowRealtimeStats,
+                            DbGetSymbolOffsets)
 from .db_list import ShowDbList, ShowDerivedDbList

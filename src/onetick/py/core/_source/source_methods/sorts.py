@@ -64,7 +64,7 @@ def sort(
 
     >>> data = otp.Ticks({'X':[     94,   5,   34],
     ...                   'Y':[otp.nan, 3.1, -0.3]})
-    >>> data.sort(data['Y'], inplace=True)  # OTdirective: snippet-name: Arrange.sort.inplace;
+    >>> data.sort(data['Y'], inplace=True)
     >>> otp.run(data)
                          Time   X    Y
     0 2003-12-01 00:00:00.000  94 NaN
@@ -94,7 +94,6 @@ def sort(
     1 2003-12-01 00:00:00.002  34 -0.3
     2 2003-12-01 00:00:00.001   5  3.1
 
-    >>> # OTdirective: snippet-name: Arrange.sort.sort;
     >>> data = otp.Ticks({'X':[  5,   6,   3,   6],
     ...                   'Y':[1.4, 3.1, 9.1, 5.5]})
     >>> data = data.sort([data['X'], data['Y']], ascending=[True, False])

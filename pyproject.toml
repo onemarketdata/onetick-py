@@ -40,7 +40,6 @@ dependencies = [
 
 [project.entry-points."console_scripts"]
 onetick = "onetick.py.cli:otp_cli"
-jupyter-onetick_snippets = "onetick.doc_utilities.snippets:main"
 
 [project.entry-points."onetick.py.cli.plugins"]
 render = "onetick.py.cli.render"

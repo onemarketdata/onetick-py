@@ -283,7 +283,7 @@ class Operation:
         Converting type of the column, e.g. string column to integer:
 
         >>> data = otp.Ticks({'A': ['1', '2', '3']})
-        >>> data['B'] = data['A'].apply(int) + 10   # OTdirective: snippet-name: column operations.type convertation;
+        >>> data['B'] = data['A'].apply(int) + 10
         >>> otp.run(data)
                              Time  A   B
         0 2003-12-01 00:00:00.000  1  11
@@ -394,7 +394,7 @@ class Operation:
         This function's result can be used as filter expression:
 
         >>> data = otp.Ticks(A=[1, 2, 3, 0])
-        >>> data = data.where(data['A'].isin(0, 1))    # OTdirective: snippet-name: column operations.is in.constant;
+        >>> data = data.where(data['A'].isin(0, 1))
         >>> otp.run(data)
                              Time  A
         0 2003-12-01 00:00:00.000  1
@@ -402,7 +402,6 @@ class Operation:
 
         :py:class:`Columns <onetick.py.Column>` and :py:class:`operations <onetick.py.Operation>` are also supported:
 
-        >>> # OTdirective: snippet-name: column operations.is in.from fields;
         >>> data = otp.Ticks(A=['ab', 'cv', 'bc', 'a', 'd'], B=['a', 'c', 'b', 'a', 'a'])
         >>> data = data.where(data['A'].isin(data['B'], data['B'] + 'b'))
         >>> otp.run(data)
@@ -432,7 +431,7 @@ class Operation:
         Replace NaN values with a constant:
 
         >>> data = otp.Ticks({'A': [1, otp.nan, 2]})
-        >>> data['A'] = data['A'].fillna(100)   # OTdirective: snippet-name: column operations.fillna;
+        >>> data['A'] = data['A'].fillna(100)
         >>> otp.run(data)
                              Time      A
         0 2003-12-01 00:00:00.000    1.0

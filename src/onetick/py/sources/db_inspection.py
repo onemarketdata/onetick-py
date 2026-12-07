@@ -289,10 +289,10 @@ class DbShowLoadedTimeRanges(Source):
         >>> data = otp.DbShowLoadedTimeRanges(db='US_COMP_SAMPLE')
         >>> data = data[['START_DATE', 'END_DATE', 'START_TIMESTAMP', 'END_TIMESTAMP', 'NUM_LOADED_PARTITIONS']]
         >>> otp.run(data, start=otp.dt(2024, 2, 1), end=otp.dt(2024, 2, 8))
-                Time  START_DATE  END_DATE START_TIMESTAMP END_TIMESTAMP  NUM_LOADED_PARTITIONS
-        0 2024-02-01    20240201  20240202      2024-02-01    2024-02-03                      1
-        1 2024-02-01    20240203  20240204      2024-02-03    2024-02-05                      0
-        2 2024-02-01    20240205  20240207      2024-02-05    2024-02-08                      1
+                Time  START_DATE  END_DATE     START_TIMESTAMP       END_TIMESTAMP  NUM_LOADED_PARTITIONS
+        0 2024-02-01    20240201  20240202 2024-02-01 00:00:00 2024-02-02 20:30:00                      1
+        1 2024-02-01    20240203  20240204 2024-02-02 20:30:00 2024-02-04 20:30:00                      0
+        2 2024-02-01    20240205  20240207 2024-02-04 20:30:00 2024-02-07 20:30:00                      1
 
         The databases can also be set with the symbols in :py:func:`otp.run <onetick.py.run>`,
         e.g. to show loaded time ranges of several databases at once
@@ -620,10 +620,11 @@ class ShowArchiveStats(Source):
         >>> df = otp.run(data, symbols='AAPL', start=otp.dt(2024, 2, 1), end=otp.dt(2024, 2, 6))
         >>> df[['Time', 'COMPRESSION_TYPE', 'LOWEST_LOADED_DATETIME', 'HIGHEST_LOADED_DATETIME',
         ...     'TOTAL_TICKS', 'TOTAL_SYMBOLS']]
-                Time  COMPRESSION_TYPE LOWEST_LOADED_DATETIME HIGHEST_LOADED_DATETIME  TOTAL_TICKS  TOTAL_SYMBOLS
-        0 2024-02-01  NATIVE_PLUS_GZIP             2024-02-01     2024-02-01 20:15:00    826170303           3308
-        1 2024-02-02  NATIVE_PLUS_GZIP             2024-02-02     2024-02-02 20:15:00    785761810           3289
-        2 2024-02-05  NATIVE_PLUS_GZIP             2024-02-05     2024-02-05 20:15:00    608045070           3315
+                         Time COMPRESSION_TYPE LOWEST_LOADED_DATETIME HIGHEST_LOADED_DATETIME TOTAL_TICKS TOTAL_SYMBOLS
+        0 2024-02-01 00:00:00 NATIVE_PLUS_GZIP             2024-02-01     2024-02-01 20:15:00   826170303          3308
+        1 2024-02-01 20:30:00 NATIVE_PLUS_GZIP             2024-02-02     2024-02-02 20:15:00   785761810          3289
+        2 2024-02-04 20:30:00 NATIVE_PLUS_GZIP             2024-02-05     2024-02-05 20:15:00   608045070          3315
+        3 2024-02-05 20:30:00 NATIVE_PLUS_GZIP             2024-02-06     2024-02-06 20:15:00   598558768          3290
 
         Show archive stats of several databases at once
         (the result is a dictionary with a dataframe for each symbol):
@@ -666,5 +667,443 @@ class ShowArchiveStats(Source):
 
     def base_ep(self, db=None, tick_type=utils.adaptive):
         src = Source(otq.ShowArchiveStats())
+        update_node_tick_type(src, tick_type, db)
+        return src
+
+
+class DbShowCorrectionStatus(Source):
+
+    _PROPERTIES = Source._PROPERTIES + ['_operation_id']
+
+    def __init__(
+        self,
+        *,
+        operation_id: str | None = None,
+        symbol=utils.adaptive,
+        db=utils.adaptive,
+        tick_type: str = 'ANY',
+        start=utils.adaptive,
+        end=utils.adaptive,
+        query_parameters: QueryParameters | None = None,
+        **kwargs,
+    ):
+        """
+        When correction EP's (**DB/UPDATE**, **DB/DELETE**, **DB/INSERT_ROW**, **DB/INSERT_DATA_QUALITY_EVENT**)
+        are executed against an in-memory database and do not return an immediate outcome
+        (because memory loader is either not running or does not get to apply the correction
+        within the specified time frame), this event processor can later be used to check the result.
+
+        Output fields:
+
+        * **NUM_AFFECTED_ROWS** - the number of rows affected by the correction
+        * **STATUS** - the status of the operation. Possible values are ``SUCCESS``, ``FAILURE`` and ``IN_PROGRESS``
+        * **OPERATION_ID** - the operation ID (basically the same as the input param)
+        * **ERROR_MESSAGE** - the error message, in case the correction has failed
+        * **MESSAGE_TIMESTAMP** - the time at which the correction operation was completed
+        * **PROCESS_TYPE** - the type of the process that has applied the correction.
+          At the moment the only possible value is ``MEMORY LOADER``
+        * **PROCESS_HOST** - host name of the process that has applied the correction.
+        * **EXECUTABLE_PATH** - path of the executable that has applied the correction.
+
+        Parameters
+        ----------
+        operation_id: str
+            The operation ID, returned by the corresponding correction EP.
+        symbol: str, list of str, :class:`Source`, :class:`query`, :py:func:`eval query <onetick.py.eval>`
+            Symbol name to bind to the OneTick's graph node.
+
+            Input symbols for the queries that involve this event processor
+            should be of the form ``<db_name>::`` or ``<db_name>::<some symbol name>``,
+            so if parameter ``db`` is set, the symbol is bound as ``<db>::<symbol>``,
+            otherwise the symbol must contain the database name.
+
+            If the value is not a string (e.g. :class:`Source`), it is used as is
+            (so the symbols must contain the database name) and parameter ``db`` can't be set.
+
+            If neither ``symbol`` nor ``db`` is set,
+            the symbols from :py:func:`otp.run <onetick.py.run>` are used.
+        db: str
+            Name of the database.
+            It is bound to the OneTick's graph node as a part of the symbol (``<db>::`` or ``<db>::<symbol>``),
+            so symbols can't be passed to :py:func:`otp.run <onetick.py.run>` if this parameter is set.
+
+            If not set, the database should be specified in ``symbol``
+            or in the symbols of :py:func:`otp.run <onetick.py.run>`.
+        tick_type: str
+            Tick type to set on the OneTick's graph node.
+
+            Default: ``ANY``
+        start, end: :class:`datetime.datetime`, :class:`otp.datetime <onetick.py.datetime>`
+            Time interval from which the data should be taken.
+            Not set by default -- the values from :func:`otp.run <onetick.py.run>` will be used.
+        query_parameters: :class:`otp.QueryParameters <onetick.py.QueryParameters>`
+            Additional query properties to be set in the resulting .otq file.
+            They will be used if they are not overridden by other parameters or in :func:`otp.run <onetick.py.run>`.
+
+        See also
+        --------
+        **DB/SHOW_CORRECTION_STATUS** OneTick event processor
+
+        Examples
+        --------
+
+        Show the status of the correction operation
+        (here the operation ID doesn't exist, so the result is empty):
+
+        >>> data = otp.DbShowCorrectionStatus(operation_id='123', db='US_COMP_SAMPLE')
+        >>> otp.run(data, start=otp.dt(2024, 1, 2), end=otp.dt(2024, 1, 3))
+        Empty DataFrame
+        Columns: [Time, NUM_AFFECTED_ROWS, OPERATION_ID, STATUS, ERROR_MESSAGE, MESSAGE_TIMESTAMP,
+                  PROCESS_TYPE, PROCESS_HOST, EXECUTABLE_PATH]
+        Index: []
+        """
+        if self._try_default_constructor(**kwargs):
+            return
+
+        if not operation_id:
+            raise ValueError("Parameter 'operation_id' must be set")
+
+        self._operation_id = operation_id
+
+        schema = {
+            'NUM_AFFECTED_ROWS': int,
+            'OPERATION_ID': ott.string[256],
+            'STATUS': ott.string[16],
+            'ERROR_MESSAGE': ott.string[256],
+            'MESSAGE_TIMESTAMP': ott.msectime,
+            'PROCESS_TYPE': ott.string[256],
+            'PROCESS_HOST': ott.string[256],
+            'EXECUTABLE_PATH': ott.string[256],
+        }
+
+        super().__init__(
+            _base_ep_func=lambda: self.base_ep(tick_type=tick_type),
+            _symbols=_get_symbol_with_db(db, symbol),
+            _start=start,
+            _end=end,
+            query_parameters=query_parameters,
+            schema=schema,
+            **kwargs,
+        )
+
+    def base_ep(self, tick_type='ANY'):
+        ep = otq.DbShowCorrectionStatus(operation_id=self._operation_id)
+        src = Source(ep)
+        src.tick_type(tick_type)
+        return src
+
+
+class DbShowDefaultTickTypes(Source):
+
+    _PROPERTIES = Source._PROPERTIES + ['_tick_type_name']
+
+    def __init__(
+        self,
+        *,
+        tick_type_name: str | None = None,
+        symbol=utils.adaptive,
+        db=utils.adaptive,
+        tick_type: str = 'ANY',
+        start=utils.adaptive,
+        end=utils.adaptive,
+        query_parameters: QueryParameters | None = None,
+        **kwargs,
+    ):
+        """
+        This event processor shows default schemas for the specified (or all) tick types for the queried database.
+        These schemas are created and modified using **DB/MODIFY_DEFAULT_TICK_TYPES** event processor.
+        They are recorded in the directory pointed to by the ``DEFAULT_SCHEMA_DIR`` locator parameter
+        for this database.
+        These schemas are used in the queries that have *Apply default db schema* query property enabled.
+        In those queries, the default schema configured for a tick type of a database
+        overrides tick descriptors of ticks extracted from that tick type of that database.
+        These schemas are also used in **DB/INSERT_ROW** event processor
+        if no ticks are present for the symbol and no schema is specified.
+
+        A tick is returned for each field of the configured default schema, for the specified tick type or,
+        if no tick type was specified in this EP, schemas for all tick types will be shown.
+
+        Parameters
+        ----------
+        tick_type_name: str, optional
+            If specified, output ticks will be produced only for the schema of this tick type.
+
+            Default: not set
+        symbol: str, list of str, :class:`Source`, :class:`query`, :py:func:`eval query <onetick.py.eval>`
+            Symbol name to bind to the OneTick's graph node.
+
+            Input symbols for the queries that involve this event processor
+            should be of the form ``<db_name>::`` or ``<db_name>::<some symbol name>``,
+            so if parameter ``db`` is set, the symbol is bound as ``<db>::<symbol>``,
+            otherwise the symbol must contain the database name.
+
+            If the value is not a string (e.g. :class:`Source`), it is used as is
+            (so the symbols must contain the database name) and parameter ``db`` can't be set.
+
+            If neither ``symbol`` nor ``db`` is set,
+            the symbols from :py:func:`otp.run <onetick.py.run>` are used.
+        db: str
+            Name of the database.
+            It is bound to the OneTick's graph node as a part of the symbol (``<db>::`` or ``<db>::<symbol>``),
+            so symbols can't be passed to :py:func:`otp.run <onetick.py.run>` if this parameter is set.
+
+            If not set, the database should be specified in ``symbol``
+            or in the symbols of :py:func:`otp.run <onetick.py.run>`.
+        tick_type: str
+            Tick type to set on the OneTick's graph node.
+            It doesn't affect the output of the event processor,
+            use parameter ``tick_type_name`` to show the schema of the specific tick type.
+
+            Default: ``ANY``
+        start, end: :class:`datetime.datetime`, :class:`otp.datetime <onetick.py.datetime>`
+            Time interval from which the data should be taken.
+            Not set by default -- the values from :func:`otp.run <onetick.py.run>` will be used.
+        query_parameters: :class:`otp.QueryParameters <onetick.py.QueryParameters>`
+            Additional query properties to be set in the resulting .otq file.
+            They will be used if they are not overridden by other parameters or in :func:`otp.run <onetick.py.run>`.
+
+        See also
+        --------
+        **DB/SHOW_DEFAULT_TICK_TYPES** OneTick event processor
+
+        Examples
+        --------
+
+        Show default schemas of all tick types of the database
+        (the database must have ``DEFAULT_SCHEMA_DIR`` locator parameter configured):
+
+        >>> data = otp.DbShowDefaultTickTypes(db='SOME_DB')  # doctest: +SKIP
+        >>> otp.run(data, start=otp.dt(2024, 1, 1), end=otp.dt(2024, 1, 2))  # doctest: +SKIP
+                Time TICK_TYPE FIELD_NAME    TYPE  SIZE  STATE_KEY_FLAG TYPE_FOR_EP FIELD_PROPERTIES
+        0 2024-01-02       TT1      PRICE  DOUBLE     8               0      double
+        1 2024-01-02       TT1       SIZE   INT32     4               0         int
+        2 2024-01-02       TT2        QTY   INT64     8               0        long
+
+        Show default schema of the specific tick type:
+
+        >>> data = otp.DbShowDefaultTickTypes(tick_type_name='TT2', db='SOME_DB')  # doctest: +SKIP
+        >>> otp.run(data, start=otp.dt(2024, 1, 1), end=otp.dt(2024, 1, 2))  # doctest: +SKIP
+                Time TICK_TYPE FIELD_NAME   TYPE  SIZE  STATE_KEY_FLAG TYPE_FOR_EP FIELD_PROPERTIES
+        0 2024-01-02       TT2        QTY  INT64     8               0        long
+        """
+        if self._try_default_constructor(**kwargs):
+            return
+
+        self._tick_type_name = tick_type_name
+
+        schema = {
+            'TICK_TYPE': ott.string[64],
+            'FIELD_NAME': ott.varstring,
+            'TYPE': ott.string[64],
+            'SIZE': ott._int,
+            'STATE_KEY_FLAG': ott.byte,
+            'TYPE_FOR_EP': ott.string[64],
+            'FIELD_PROPERTIES': ott.varstring,
+        }
+
+        super().__init__(
+            _base_ep_func=lambda: self.base_ep(tick_type=tick_type),
+            _symbols=_get_symbol_with_db(db, symbol),
+            _start=start,
+            _end=end,
+            query_parameters=query_parameters,
+            schema=schema,
+            **kwargs,
+        )
+
+    def base_ep(self, tick_type='ANY'):
+        ep = otq.DbShowDefaultTickTypes(tick_type_field=self._tick_type_name or '')
+        src = Source(ep)
+        src.tick_type(tick_type)
+        return src
+
+
+class DbShowRealtimeStats(Source):
+
+    def __init__(
+        self,
+        *,
+        symbol=utils.adaptive,
+        db=utils.adaptive,
+        tick_type: str = 'ANY',
+        start=utils.adaptive,
+        end=utils.adaptive,
+        query_parameters: QueryParameters | None = None,
+        **kwargs,
+    ):
+        """
+        Shows real-time database statistics. The database name will be extracted from the bound security.
+
+        A single tick is returned with the following fields:
+
+        * **REALTIME_DB_PRESENT_FLAG** - 1 if there is data in the real-time (in-memory) part of the database,
+          0 otherwise.
+        * **LATEST_TICK_TV_SEC** - the timestamp of the latest tick in the real-time part of the database,
+          as the number of seconds since the epoch (UTC).
+        * **LATEST_TICK_TV_USEC** - the fractional part of the timestamp of the latest tick, in microseconds.
+
+        The output doesn't depend on the queried time interval.
+
+        Parameters
+        ----------
+        symbol: str, list of str, :class:`Source`, :class:`query`, :py:func:`eval query <onetick.py.eval>`
+            Symbol name to bind to the OneTick's graph node.
+
+            Input symbols for the queries that involve this event processor
+            should be of the form ``<db_name>::`` or ``<db_name>::<some symbol name>``,
+            so if parameter ``db`` is set, the symbol is bound as ``<db>::<symbol>``,
+            otherwise the symbol must contain the database name.
+
+            If the value is not a string (e.g. :class:`Source`), it is used as is
+            (so the symbols must contain the database name) and parameter ``db`` can't be set.
+
+            If neither ``symbol`` nor ``db`` is set,
+            the symbols from :py:func:`otp.run <onetick.py.run>` are used.
+        db: str
+            Name of the database.
+            It is bound to the OneTick's graph node as a part of the symbol (``<db>::`` or ``<db>::<symbol>``),
+            so symbols can't be passed to :py:func:`otp.run <onetick.py.run>` if this parameter is set.
+
+            If not set, the database should be specified in ``symbol``
+            or in the symbols of :py:func:`otp.run <onetick.py.run>`.
+        tick_type: str
+            Tick type to set on the OneTick's graph node.
+
+            Default: ``ANY``
+        start, end: :class:`datetime.datetime`, :class:`otp.datetime <onetick.py.datetime>`
+            Time interval from which the data should be taken.
+            Not set by default -- the values from :func:`otp.run <onetick.py.run>` will be used.
+        query_parameters: :class:`otp.QueryParameters <onetick.py.QueryParameters>`
+            Additional query properties to be set in the resulting .otq file.
+            They will be used if they are not overridden by other parameters or in :func:`otp.run <onetick.py.run>`.
+
+        See also
+        --------
+        **DB/SHOW_REALTIME_STATS** OneTick event processor
+
+        Examples
+        --------
+
+        Show real-time statistics of the database:
+
+        >>> data = otp.DbShowRealtimeStats(db='US_COMP_REPLAY')  # doctest: +SKIP
+        >>> otp.run(data, start=otp.dt(2026, 11, 25), end=otp.dt(2026, 11, 26))  # doctest: +SKIP
+                Time  REALTIME_DB_PRESENT_FLAG  LATEST_TICK_TV_SEC  LATEST_TICK_TV_USEC
+        0 2026-11-25                         1          1795795972               839000
+        """
+        if self._try_default_constructor(**kwargs):
+            return
+
+        schema = {
+            'REALTIME_DB_PRESENT_FLAG': int,
+            'LATEST_TICK_TV_SEC': int,
+            'LATEST_TICK_TV_USEC': int,
+        }
+
+        super().__init__(
+            _base_ep_func=lambda: self.base_ep(tick_type=tick_type),
+            _symbols=_get_symbol_with_db(db, symbol),
+            _start=start,
+            _end=end,
+            query_parameters=query_parameters,
+            schema=schema,
+            **kwargs,
+        )
+
+    def base_ep(self, tick_type='ANY'):
+        src = Source(otq.DbShowRealtimeStats())
+        src.tick_type(tick_type)
+        return src
+
+
+class DbGetSymbolOffsets(Source):
+
+    def __init__(
+        self,
+        *,
+        symbol=utils.adaptive,
+        db: str | None = None,
+        tick_type: str | None = None,
+        start=utils.adaptive,
+        end=utils.adaptive,
+        query_parameters: QueryParameters | None = None,
+        **kwargs,
+    ):
+        """
+        This EP shows data date, data file (usually the name of the file starts with ``data_unassigned``),
+        start and end offsets within archive data file for each queried symbol for actually loaded days.
+
+        It must be the first (source) EP on the graph.
+
+        A tick is returned for each loaded day with fields
+        ``DATADATE``, ``DATA_FILE``, ``START_OFFSET`` and ``END_OFFSET``.
+
+        Parameters
+        ----------
+        symbol: str, list of str, :class:`Source`, :class:`query`, :py:func:`eval query <onetick.py.eval>`
+            Symbol(s) from which data should be taken.
+            If set, will override the value specified in :py:func:`otp.run <onetick.py.run>`.
+        db: str, optional
+            Database name to set on the OneTick's graph node.
+
+            If not set, the database should be specified in the symbols
+            (parameter ``symbol`` or symbols of :py:func:`otp.run <onetick.py.run>`).
+
+            Note that this EP shows offsets in the database set in this parameter
+            even if the symbol has another database.
+        tick_type: str
+            Tick type of the data to set on the OneTick's graph node.
+
+            This parameter is required, the result is empty for tick type ``ANY``.
+        start, end: :class:`datetime.datetime`, :class:`otp.datetime <onetick.py.datetime>`
+            Time interval from which the data should be taken.
+            Not set by default -- the values from :func:`otp.run <onetick.py.run>` will be used.
+        query_parameters: :class:`otp.QueryParameters <onetick.py.QueryParameters>`
+            Additional query properties to be set in the resulting .otq file.
+            They will be used if they are not overridden by other parameters or in :func:`otp.run <onetick.py.run>`.
+
+        See also
+        --------
+        **DB/GET_SYMBOL_OFFSETS** OneTick event processor
+
+        Examples
+        --------
+
+        Show the offsets of the symbol in the archive data files for each loaded day:
+
+        >>> data = otp.DbGetSymbolOffsets(db='US_COMP_SAMPLE', tick_type='TRD')
+        >>> data = data[['DATA_FILE', 'START_OFFSET', 'END_OFFSET']]
+        >>> otp.run(data, symbols='AAPL', start=otp.dt(2024, 2, 1), end=otp.dt(2024, 2, 6))  # doctest: +ELLIPSIS
+                         Time                                    DATA_FILE  START_OFFSET  END_OFFSET
+        0 2024-02-01 00:00:00  .../us_comp_sample/20240201/data_unassigned    9823406791  9840692324
+        1 2024-02-01 20:30:00  .../us_comp_sample/20240202/data_unassigned    9369482422  9392930699
+        2 2024-02-04 20:30:00  .../us_comp_sample/20240205/data_unassigned    7250630290  7267668912
+        3 2024-02-05 20:30:00  .../us_comp_sample/20240206/data_unassigned    7128814580  7128814580
+        """
+        if self._try_default_constructor(**kwargs):
+            return
+
+        if not tick_type:
+            raise ValueError("Parameter 'tick_type' must be set")
+
+        schema = {
+            'DATADATE': ott._int,
+            'DATA_FILE': ott.string[8192],
+            'START_OFFSET': int,
+            'END_OFFSET': int,
+        }
+
+        super().__init__(
+            _base_ep_func=lambda: self.base_ep(db=db, tick_type=tick_type),
+            _symbols=symbol,
+            _start=start,
+            _end=end,
+            query_parameters=query_parameters,
+            schema=schema,
+            **kwargs,
+        )
+
+    def base_ep(self, db=None, tick_type=None):
+        src = Source(otq.DbGetSymbolOffsets())
         update_node_tick_type(src, tick_type, db)
         return src

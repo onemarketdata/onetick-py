@@ -10,6 +10,25 @@
 
 ### Removed
 
+## [1.224.0] - 2026-12-07
+
+### Added
+
+- Added `otp.DbShowCorrectionStatus`, `otp.DbShowDefaultTickTypes`, `otp.DbShowRealtimeStats`
+  and `otp.DbGetSymbolOffsets`
+- Added `otp.inspection.DB.default_schema` and `otp.inspection.DB.show_realtime_stats`
+
+### Changed
+
+### Fixed
+
+- Fixed `onetick-py` version for URLs in `llms.txt`
+- Fixed test on latest OneTick version
+
+### Removed
+
+- Removed Jupyter snippets support (`jupyter-onetick_snippets` command)
+
 ## [1.223.0] - 2026-11-30
 
 ### Added

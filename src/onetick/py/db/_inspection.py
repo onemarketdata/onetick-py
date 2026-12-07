@@ -229,7 +229,7 @@ class DB:
          'ARCHIVE_DURATION': 0,
          'LOCATION': '...',
          'DAY_BOUNDARY_TZ': 'EST5EDT',
-         'DAY_BOUNDARY_OFFSET': 0,
+         'DAY_BOUNDARY_OFFSET': -12600,
          'ALTERNATIVE_LOCATIONS': '...'}
         """
         data = otp.DbShowConfig(db_name=self.name, config_type=config_type)
@@ -242,6 +242,49 @@ class DB:
         df = otp.run(data, **safe_params, **run_kwargs)
         if df.empty:
             raise ValueError(f"Can't get config for database '{self.name}'")
+        df = df.drop(columns='Time')
+        return dict(df.iloc[0])
+
+    def show_realtime_stats(self, query_properties: Optional[dict] = None, **run_kwargs) -> dict:
+        """
+        Shows real-time database statistics.
+
+        The dictionary with the following fields is returned:
+
+        * **REALTIME_DB_PRESENT_FLAG** - 1 if there is data in the real-time (in-memory) part of the database,
+          0 otherwise.
+        * **LATEST_TICK_TV_SEC** - the timestamp of the latest tick in the real-time part of the database,
+          as the number of seconds since the epoch (UTC).
+        * **LATEST_TICK_TV_USEC** - the fractional part of the timestamp of the latest tick, in microseconds.
+
+        Parameters
+        ----------
+        query_properties: dict, optional
+            Query properties passed to :py:func:`otp.run <onetick.py.run>`,
+            see OneTick server documentation for available options.
+        run_kwargs:
+            Parameters passed directly to :py:func:`otp.run <onetick.py.run>`.
+            Only ``username``, ``alternative_username`` and ``password`` are supported.
+
+        See also
+        --------
+        **DB/SHOW_REALTIME_STATS** OneTick event processor
+
+        Examples
+        --------
+
+        >>> db = otp.databases()['US_COMP_SAMPLE']
+        >>> db.show_realtime_stats()
+        {'REALTIME_DB_PRESENT_FLAG': 0, 'LATEST_TICK_TV_SEC': 0, 'LATEST_TICK_TV_USEC': 0}
+        """
+        data = otp.DbShowRealtimeStats()
+        safe_params = _get_safe_params_for_running(self)
+        if query_properties:
+            safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
+
+        run_kwargs = _check_common_run_kwargs(**run_kwargs)
+
+        df = otp.run(data, **safe_params, **run_kwargs)
         df = df.drop(columns='Time')
         return dict(df.iloc[0])
 
@@ -975,6 +1018,85 @@ class DB:
 
         return schema
 
+    def default_schema(
+        self,
+        tick_type: Optional[str] = None,
+        query_properties: Optional[dict] = None,
+        **run_kwargs,
+    ) -> Union[dict[str, type], dict[str, dict[str, type]]]:
+        """
+        Returns default schemas for the specified (or all) tick types of the database.
+
+        These schemas are created and modified using **DB/MODIFY_DEFAULT_TICK_TYPES** event processor.
+        They are recorded in the directory pointed to by the ``DEFAULT_SCHEMA_DIR`` locator parameter
+        for this database.
+        These schemas are used in the queries that have *Apply default db schema* query property enabled.
+        In those queries, the default schema configured for a tick type of a database
+        overrides tick descriptors of ticks extracted from that tick type of that database.
+
+        Parameters
+        ----------
+        tick_type: str, optional
+            If specified, only the default schema of this tick type will be returned.
+            By default schemas of all tick types are returned.
+        query_properties: dict, optional
+            Query properties passed to :py:func:`otp.run <onetick.py.run>`,
+            see OneTick server documentation for available options.
+        run_kwargs:
+            Parameters passed directly to :py:func:`otp.run <onetick.py.run>`.
+            Only ``username``, ``alternative_username`` and ``password`` are supported.
+
+        Returns
+        -------
+        dict
+            If ``tick_type`` is specified, the default schema of this tick type:
+            dict where keys are field names and values are ``onetick.py``
+            :ref:`types <schema concept>`, the same as in :meth:`schema` method.
+            Empty dict is returned if there is no default schema for this tick type.
+
+            Otherwise, dict where keys are tick type names and values are schemas of these tick types.
+
+        Note
+        ----
+        The database must have ``DEFAULT_SCHEMA_DIR`` locator parameter configured,
+        otherwise an exception is raised.
+
+        See also
+        --------
+        **DB/SHOW_DEFAULT_TICK_TYPES** OneTick event processor
+
+        Examples
+        --------
+
+        Get default schemas of all tick types of the database:
+
+        >>> db = otp.databases()['SOME_DB']  # doctest: +SKIP
+        >>> db.default_schema()  # doctest: +SKIP
+        {'TT1': {'PRICE': <class 'float'>, 'SIZE': <class 'onetick.py.types._int'>},
+         'TT2': {'QTY': <class 'int'>}}
+
+        Get default schema of the specific tick type:
+
+        >>> db.default_schema(tick_type='TT2')  # doctest: +SKIP
+        {'QTY': <class 'int'>}
+        """
+        data = otp.DbShowDefaultTickTypes(tick_type_name=tick_type)
+        safe_params = _get_safe_params_for_running(self)
+        if query_properties:
+            safe_params['query_properties'] = safe_params.get('query_properties', {}) | query_properties
+
+        run_kwargs = _check_common_run_kwargs(**run_kwargs)
+
+        df = otp.run(data, **safe_params, **run_kwargs)
+        df = df.rename(columns={'TYPE': 'FIELD_TYPE_NAME', 'SIZE': 'FIELD_SIZE'})
+        schemas = {
+            tick_type_name: self._get_schema_dict_from_dataframe(tick_type_df)
+            for tick_type_name, tick_type_df in df.groupby('TICK_TYPE', sort=False)
+        }
+        if tick_type:
+            return schemas.get(tick_type, {})
+        return schemas
+
     def symbols(self, date=None, timezone=None, tick_type=None, pattern='.*',
                 query_properties: Optional[dict] = None,
                 include_memdb: bool = True,
@@ -1110,12 +1232,9 @@ class DB:
 
         >>> db = otp.databases()['US_COMP_SAMPLE']
         >>> db.show_archive_stats(date=otp.dt(2024, 2, 1))  # doctest: +ELLIPSIS
-                         Time      DATE  COMPRESSION_TYPE TIME_RANGE_VALIDITY LOWEST_LOADED_DATETIME  ... \
-                          TOTAL_TICKS  TOTAL_SYMBOLS   TOTAL_SIZE  ARCHIVE_MODIFICATION_TIME  NATIVE_COMPR_HEADERS_SIZE
-        0 2024-02-01 00:00:00  20240131  NATIVE_PLUS_GZIP               VALID    2024-01-31 05:00:00  ... \
-                            777458840           3371  10091704128        2025-11-05 06:09:55                         -1
-        1 2024-02-01 05:00:00  20240201  NATIVE_PLUS_GZIP               VALID    2024-02-01 05:00:00  ... \
-                            826170303           3308  10603315515        2025-11-05 06:08:18                         -1
+                         Time      DATE  COMPRESSION_TYPE ... LOWEST_LOADED_DATETIME HIGHEST_LOADED_DATETIME ...
+        0 2024-02-01 00:00:00  20240131  NATIVE_PLUS_GZIP ...    2024-01-31 05:00:00     2024-02-01 01:15:00 ...
+        1 2024-02-01 01:30:00  20240201  NATIVE_PLUS_GZIP ...    2024-02-01 05:00:00     2024-02-02 01:15:00 ...
         """
         data = otp.ShowArchiveStats()
 

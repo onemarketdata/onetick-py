@@ -114,7 +114,6 @@ def unite_columns(self: 'otp.Source', sep="", *, apply_str=False) -> 'otp.Operat
     Examples
     --------
 
-    >>> # OTdirective: snippet-name: Arrange.join columns as strings;
     >>> data = otp.Ticks(X=[1, 2, 3], A=['A', 'A', 'A'], B=['A', 'B', 'C'])
     >>> data["S_ALL"] = data.unite_columns(sep=",", apply_str=True)
     >>> data["S"] = data[['A', 'B']].unite_columns()

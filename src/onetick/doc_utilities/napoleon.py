@@ -1,6 +1,6 @@
 from sphinx.ext.napoleon.docstring import NumpyDocstring
 from sphinx.locale import get_translation
-from onetick.doc_utilities.snippets import parse_string
+from onetick.doc_utilities.ot_doctest import parse_string
 
 
 class OTNumpyDocstring(NumpyDocstring):

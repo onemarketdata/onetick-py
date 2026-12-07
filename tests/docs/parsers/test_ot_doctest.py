@@ -1,21 +1,29 @@
 import doctest
 import pytest
-from onetick.doc_utilities import OTDoctestParser, register_ot_directive, apply_directive
-from onetick.doc_utilities.snippets import parse_string
+from onetick.doc_utilities import OTDoctestParser, register_ot_directive, apply_directive, parse_string
+
+
+def _mark(example, value):
+    if isinstance(example, doctest.Example):
+        example.mark = value
+    return example
+
+
+register_ot_directive('mark', _mark)
 
 
 class TestApplyDirective:
 
-    def test_apply_name_example(self):
-        doc = "1+1     # OTdirective: snippet-name: asd;"
+    def test_apply_mark_example(self):
+        doc = "1+1     # OTdirective: mark: asd;"
         e = doctest.Example(doc, '')
         e = apply_directive(e)
         assert isinstance(e, doctest.Example)
         assert e.source == '1+1\n'
-        assert e.name == 'asd'
+        assert e.mark == 'asd'
 
-    def test_apply_name_str(self):
-        doc = "1+1     # OTdirective: snippet-name: asd;"
+    def test_apply_mark_str(self):
+        doc = "1+1     # OTdirective: mark: asd;"
         e = apply_directive(doc)
         assert isinstance(e, str)
         assert e == '1+1'
@@ -52,22 +60,22 @@ class TestApplyDirective:
     def test_multy_line_example(self):
         doc = """
         >>> 1+1
-        ...     1+2     # OTdirective: snippet-name: eman;
+        ...     1+2     # OTdirective: mark: eman;
         """
         doc = doctest.DocTestParser().parse(doc)[1]
         res = apply_directive(doc)
-        assert res.name == 'eman'
+        assert res.mark == 'eman'
         assert res.source == '1+1\n    1+2\n'
 
     def test_multy_line_example_1(self):
         doc = """
         >>> 1+1
-        ...     1+2     # OTdirective: snippet-name: eman;
+        ...     1+2     # OTdirective: mark: eman;
         ...     1+3
         """
         doc = doctest.DocTestParser().parse(doc)[1]
         res = apply_directive(doc)
-        assert res.name == 'eman'
+        assert res.mark == 'eman'
         assert res.source == '1+1\n    1+2\n    1+3\n'
 
     def test_multy_line_example_2(self):
@@ -80,13 +88,13 @@ class TestApplyDirective:
         res = apply_directive(doc)
         assert res.skip is True
 
-    @pytest.mark.parametrize('caller,skip', [('snippet', True),
+    @pytest.mark.parametrize('caller,skip', [('other', True),
                                              ('doc', False)])
     @pytest.mark.parametrize('is_doctest', [True, False])
     def test_skip_example_with_caller(self, caller, skip, is_doctest):
         doc = """
         >>> 1+1
-        ...     1+2     # OTdirective: skip-example: snippet;
+        ...     1+2     # OTdirective: skip-example: other;
         ...     1+3
         """
         if is_doctest:
@@ -109,26 +117,26 @@ class TestParser:
 
     def test_simple(self):
         doc = """
-        >>> 1+1     # OTdirective: snippet-name: asd; skip-example:;
-        >>> 1+2     # OTdirective: snippet-name: asdqwe;
+        >>> 1+1     # OTdirective: mark: asd; skip-example:;
+        >>> 1+2     # OTdirective: mark: asdqwe;
         """
         parser = OTDoctestParser()
         res = parser.get_examples(string=doc)
         assert len(res) == 2
         assert all(isinstance(x, doctest.Example) for x in res)
-        assert res[0].name == 'asd'
+        assert res[0].mark == 'asd'
         assert res[0].skip is True
-        assert res[1].name == 'asdqwe'
+        assert res[1].mark == 'asdqwe'
 
     def test_only_directive(self):
         doc = """
-        >>> # OTdirective: snippet-name: eman;
+        >>> # OTdirective: mark: eman;
         >>> 1+1
         """
         parser = OTDoctestParser()
         res = parser.get_examples(string=doc)
         assert len(res) == 2
-        assert res[0].name == 'eman'
+        assert res[0].mark == 'eman'
 
 
 class TestParseString:
@@ -251,7 +259,7 @@ class TestParseString:
                 12
                 13
                 >>> 1+2
-                >>> 1+3 # OTdirective: snippet-name:asdqwe; skip-example:;
+                >>> 1+3 # OTdirective: mark:asdqwe; skip-example:;
                 1
                 2
                 3
@@ -260,4 +268,15 @@ class TestParseString:
                 """
         res = parse_string(doc)
         expected = self.lstrip_multiline(self.drop_line(doc, [3, 4, 5, 6, 7, 9, 10, 11, 12]))
+        assert res == expected
+
+    def test_only_directive_line_dropped(self):
+        doc = """
+                some string
+                >>> # OTdirective: mark: eman;
+                >>> 1+1
+                2
+                """
+        res = parse_string(doc)
+        expected = self.lstrip_multiline(self.drop_line(doc, 2))
         assert res == expected

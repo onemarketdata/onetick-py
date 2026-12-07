@@ -129,7 +129,7 @@ def max(*args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.max('X')})  # OTdirective: snippet-name: Aggregations.max;
+    >>> data = data.agg({'RESULT': otp.agg.max('X')})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04       4
@@ -154,7 +154,7 @@ def min(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.min('X')})     # OTdirective: snippet-name: Aggregations.min;
+    >>> data = data.agg({'RESULT': otp.agg.min('X')})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04       1
@@ -230,7 +230,7 @@ def high_time(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 4, 3], offset=[0, 1000, 1500, 3000])
-    >>> data = data.agg({'RESULT': otp.agg.high_time(['X'])})    # OTdirective: snippet-name: Aggregations.high time;
+    >>> data = data.agg({'RESULT': otp.agg.high_time(['X'])})
     >>> otp.run(data)
             Time                  RESULT
     0 2003-12-04 2003-12-01 00:00:01.500
@@ -254,7 +254,7 @@ def low_time(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[2, 1, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.agg({'RESULT': otp.agg.low_time(['X'])})     # OTdirective: snippet-name: Aggregations.low time;
+    >>> data = data.agg({'RESULT': otp.agg.low_time(['X'])})
     >>> otp.run(data)
             Time              RESULT
     0 2003-12-04 2003-12-01 00:00:01
@@ -329,7 +329,7 @@ def first_time(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.agg({'RESULT': otp.agg.first_time()})   # OTdirective: snippet-name: Aggregations.first time;
+    >>> data = data.agg({'RESULT': otp.agg.first_time()})
     >>> otp.run(data)
             Time     RESULT
     0 2003-12-04 2003-12-01
@@ -352,7 +352,7 @@ def last_time(*args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.agg({'RESULT': otp.agg.last_time()})   # OTdirective: snippet-name: Aggregations.last time;
+    >>> data = data.agg({'RESULT': otp.agg.last_time()})
     >>> otp.run(data)
             Time              RESULT
     0 2003-12-04 2003-12-01 00:00:03
@@ -374,7 +374,7 @@ def count(*args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.count()})   # OTdirective: snippet-name: Aggregations.count;
+    >>> data = data.agg({'RESULT': otp.agg.count()})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04       4
@@ -406,7 +406,6 @@ def vwap(*args, **kwargs):
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Aggregations.vwap;
     >>> data = otp.Ticks(P=[1, 2, 3, 4], S=[10, 20, 30, 40])
     >>> data = data.agg({'RESULT': otp.agg.vwap('P', 'S')})
     >>> otp.run(data)
@@ -436,7 +435,6 @@ def correlation(*args, **kwargs):
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Aggregations.correlation;
     >>> data = otp.Ticks(P=[1, 2, 3, 4], S=[10, 20, 30, 40])
     >>> data = data.agg({'RESULT': otp.agg.correlation('P', 'S')})
     >>> otp.run(data)
@@ -554,7 +552,7 @@ def sum(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.sum('X')})  # OTdirective: snippet-name: Aggregations.sum;
+    >>> data = data.agg({'RESULT': otp.agg.sum('X')})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04      10
@@ -600,7 +598,7 @@ def average(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.average('X')})   # OTdirective: snippet-name: Aggregations.average/mean;
+    >>> data = data.agg({'RESULT': otp.agg.average('X')})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04     2.5
@@ -645,7 +643,7 @@ def stddev(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.stddev('X')})    # OTdirective: snippet-name: Aggregations.stddev;
+    >>> data = data.agg({'RESULT': otp.agg.stddev('X')})
     >>> otp.run(data)
             Time    RESULT
     0 2003-12-04  1.118034
@@ -675,7 +673,6 @@ def tw_average(*args, **kwargs):
     2 2023-04-25 00:00:01.500  3
     3 2023-04-25 00:00:03.000  4
 
-    >>> # OTdirective: snippet-name: Aggregations.time weighted average;
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
     >>> data = data.agg({'RESULT': otp.agg.tw_average('X')})
     >>> otp.run(data, start=otp.dt(2023, 4, 25), end=otp.dt(2023, 4, 25) + otp.Second(4))
@@ -701,7 +698,7 @@ def median(*args, **kwargs):
     --------
 
     >>> data = otp.Ticks(X=[1, 2, 3, 3, 4])
-    >>> data = data.agg({'RESULT': otp.agg.median('X')})    # OTdirective: snippet-name: Aggregations.median;
+    >>> data = data.agg({'RESULT': otp.agg.median('X')})
     >>> otp.run(data)
             Time  RESULT
     0 2003-12-04     3.0

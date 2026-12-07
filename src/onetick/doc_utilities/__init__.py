@@ -1,3 +1,4 @@
 from .ot_doctest import (register_ot_directive,
                          apply_directive,
-                         OTDoctestParser)
+                         OTDoctestParser,
+                         parse_string)

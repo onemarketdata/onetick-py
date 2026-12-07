@@ -797,7 +797,6 @@ class DataSource(Source):
         Parameter ``symbols`` can be a list.
         In this case specified symbols will be merged into a single data flow:
 
-        >>> # OTdirective: snippet-name:fetch data.simple;
         >>> data = otp.DataSource('US_COMP_SAMPLE', tick_type='TRD', symbols=['AAPL', 'MSFT'])
         >>> data = data[['PRICE']][:6]
         >>> otp.run(data, date=otp.dt(2024, 2, 1))
@@ -827,7 +826,6 @@ class DataSource(Source):
         in this case column *SYMBOL_NAME* will be transformed to symbol names
         and all other columns will be symbol parameters:
 
-        >>> # OTdirective: snippet-name:fetch data.symbols as a source;
         >>> symbols = otp.Ticks(SYMBOL_NAME=['AAPL', 'MSFT'])
         >>> data = otp.DataSource(db='US_COMP_SAMPLE', symbols=symbols, tick_type='TRD')
         >>> data = data[['PRICE']][:6]

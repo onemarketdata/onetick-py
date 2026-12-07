@@ -25,7 +25,6 @@ class MultiOutputSource:
 
     Results for individual outputs can be accessed by output names
 
-    >>> # OTdirective: skip-snippet:;
     >>> root = otp.Tick(A=1)
     >>> branch_1 = root.copy()
     >>> branch_2 = root.copy()
@@ -37,38 +36,31 @@ class MultiOutputSource:
     >>> res = otp.run(src)
     >>> sorted(list(res.keys()))
     ['BRANCH1', 'BRANCH2', 'BRANCH3']
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH1'][['A', 'B']]
        A  B
     0  1  1
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH2'][['A', 'B']]
        A  B
     0  1  2
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH3'][['A', 'B']]
        A  B
     0  1  3
 
     node_name parameter of the otp.run() method can be used to select outputs
 
-    >>> # OTdirective: skip-snippet:;
     >>> src = otp.MultiOutputSource(dict(BRANCH1=branch_1, BRANCH2=branch_2, BRANCH3=branch_3))
     >>> res = otp.run(src, node_name=['BRANCH2', 'BRANCH3'])
     >>> sorted(list(res.keys()))
     ['BRANCH2', 'BRANCH3']
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH2'][['A', 'B']]
        A  B
     0  1  2
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH3'][['A', 'B']]
        A  B
     0  1  3
 
     If only one output is selected, then it's returned directly and not in a dictionary
 
-    >>> # OTdirective: skip-snippet:;
     >>> src = otp.MultiOutputSource(dict(BRANCH1=branch_1, BRANCH2=branch_2, BRANCH3=branch_3))
     >>> res = otp.run(src, node_name='BRANCH2')
     >>> res[['A', 'B']]
@@ -79,11 +71,9 @@ class MultiOutputSource:
     and MultiOutputSource object will be constructed internally
 
     >>> res = otp.run(dict(BRANCH1=branch_1, BRANCH2=branch_2))
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH1'][['A', 'B']]
        A  B
     0  1  1
-    >>> # OTdirective: skip-snippet:;
     >>> res['BRANCH2'][['A', 'B']]
        A  B
     0  1  2

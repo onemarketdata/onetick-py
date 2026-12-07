@@ -1,6 +1,7 @@
 import pytest
 import os
 from datetime import datetime, date, timedelta
+import pandas as pd
 import onetick.py as otp
 from onetick.py.otq import otq
 
@@ -335,3 +336,42 @@ def test_description(f_session, readable_only):
 
     result = otp.databases(readable_only=readable_only, fetch_description=False)
     assert result['DESC_TEST'].description == ''
+
+
+@pytest.mark.skipif(os.name == 'nt',
+                    reason='DB/MODIFY_DEFAULT_TICK_TYPES needs privileges to create symlinks on Windows')
+@pytest.mark.skipif(bool(os.getenv('OTP_WEBAPI_TEST_MODE')),
+                    reason='Bug in onetick.query_webapi: parameter TICK_TYPE of DB/MODIFY_DEFAULT_TICK_TYPES '
+                           'is passed as TICK_TYPE_FIELD')
+def test_default_schema(f_session):
+    f_session.use(otp.DB('MY_DB', db_properties={'default_schema_dir': otp.utils.TmpDir()}))
+    for tick_type, schema in {'TT1': 'double PRICE, int SIZE', 'TT2': 'long QTY'}.items():
+        src = otp.Source(otq.DbModifyDefaultTickTypes(tick_type_field=tick_type, schema=schema))
+        src.tick_type('ANY')
+        otp.run(src, symbols='MY_DB::')
+
+    db = otp.databases()['MY_DB']
+    assert db.default_schema() == {'TT1': {'PRICE': float, 'SIZE': otp.int}, 'TT2': {'QTY': int}}
+    assert db.default_schema(tick_type='TT2') == {'QTY': int}
+    assert db.default_schema(tick_type='TT3') == {}
+
+
+def test_show_realtime_stats(f_session):
+    f_session.use(otp.DB('MY_DB', db_properties={'memory_db_dir': otp.utils.TmpDir()}, db_feed={'type': 'memdb'}))
+    db = otp.databases()['MY_DB']
+    assert db.show_realtime_stats() == {
+        'REALTIME_DB_PRESENT_FLAG': 0, 'LATEST_TICK_TV_SEC': 0, 'LATEST_TICK_TV_USEC': 0,
+    }
+
+    last_tick_time = pd.Timestamp.now(tz='GMT').floor('ms')
+    start = (last_tick_time - pd.Timedelta(seconds=1)).tz_localize(None)
+    data = otp.Ticks(X=[1, 2], offset=[0, 1000])
+    # date=None means writing into the memory database
+    data = data.write('MY_DB', symbol='S', tick_type='TT', date=None)
+    otp.run(data, start=start, end=start + otp.Minute(1), timezone='GMT')
+
+    assert db.show_realtime_stats() == {
+        'REALTIME_DB_PRESENT_FLAG': 1,
+        'LATEST_TICK_TV_SEC': int(last_tick_time.timestamp()),
+        'LATEST_TICK_TV_USEC': last_tick_time.microsecond,
+    }

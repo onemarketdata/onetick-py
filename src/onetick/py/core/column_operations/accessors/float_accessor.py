@@ -41,7 +41,6 @@ class _FloatAccessor(_Accessor):
         --------
 
         >>> data = otp.Ticks(X=[1, 2.17, 10.31861, 3.141593, otp.nan, otp.inf, -otp.inf])
-        >>> # OTdirective: snippet-name: float operations.to string.constant precision;
         >>> data['Y'] = data['X'].float.str(15, 3)
         >>> otp.run(data)
                              Time          X       Y
@@ -58,7 +57,6 @@ class _FloatAccessor(_Accessor):
         >>> data = otp.Ticks(X=[1, 2.17, 10.31841, 3.141593],
         ...                  LENGTH=[2, 3, 4, 5],
         ...                  PRECISION=[5, 5, 3, 3])
-        >>> # OTdirective: snippet-name: float operations.to string.precision from fields;
         >>> data['Y'] = data['X'].float.str(data['LENGTH'], data['PRECISION'])
         >>> otp.run(data)
                              Time          X  LENGTH  PRECISION      Y
@@ -123,7 +121,6 @@ class _FloatAccessor(_Accessor):
         >>> data = otp.Ticks(X=[2.17, 2.17, 10.31841, 3.141593, 5],
         ...                  OTHER=[2.1, 2.1, 10.32841, 3.14, 6],
         ...                  EPS=[0.01, 0.1, 0.1, 0.0001, 0.01])
-        >>> # OTdirective: snippet-name: float operations.approximate comparison.lt|eq|gt;
         >>> data['Y'] = data['X'].float.cmp(data['OTHER'], data['EPS'])
         >>> otp.run(data)  # doctest: +SKIP
                              Time          X     OTHER     EPS    Y
@@ -171,7 +168,6 @@ class _FloatAccessor(_Accessor):
         >>> data = otp.Ticks(X=[1, 2.17, 10.31841, 3.141593, 6],
         ...                  OTHER=[1.01, 2.1, 10.32841, 3.14, 5],
         ...                  DELTA=[0, 1, 0.1, 0.01, 0.001])
-        >>> # OTdirective: snippet-name: float operations.approximate comparison.eq;
         >>> data['Y'] = (1 + data['X'] - 1).float.eq(data['OTHER'], data['DELTA'])
         >>> otp.run(data)
                              Time          X     OTHER  DELTA    Y

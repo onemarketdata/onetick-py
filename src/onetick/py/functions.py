@@ -178,7 +178,7 @@ def merge(sources, align_schema=True, symbols=None, identify_input_ts=False,
 
     >>> data1 = otp.Ticks(X=[1, 2], Y=['a', 'd'])
     >>> data2 = otp.Ticks(X=[-1, -2], Y=['*', '-'])
-    >>> data = otp.merge([data1, data2])      # OTdirective: snippet-name:merge.as list;
+    >>> data = otp.merge([data1, data2])
     >>> otp.run(data)
                          Time  X  Y
     0 2003-12-01 00:00:00.000  1  a
@@ -188,7 +188,6 @@ def merge(sources, align_schema=True, symbols=None, identify_input_ts=False,
 
     Merge series from multiple symbols into one series:
 
-    >>> # OTdirective: snippet-name:merge.bound symbols;
     >>> data = otp.Ticks(X=[1])
     >>> data['SYMBOL_NAME'] = data['_SYMBOL_NAME']
     >>> symbols = otp.Ticks(SYMBOL_NAME=['A', 'B'])
@@ -1555,7 +1554,6 @@ def cut(column: 'Column', bins: Union[int, list[float]], labels: Optional[list[s
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Source.functions.cut;
     >>> data = otp.Ticks({'X': [9, 8, 5, 6, 7, 0, ]})
     >>> data['BIN'] = otp.cut(data['X'], bins=3, labels=['a', 'b', 'c'])
     >>> otp.run(data)
@@ -1594,7 +1592,6 @@ def qcut(column: 'Column', q: Union[int, list[float]], labels: Optional[list[str
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Source.functions.qcut;
     >>> data = otp.Ticks({'X': [10, 3, 5, 6, 7, 1]})
     >>> data['BIN'] = otp.qcut(data['X'], q=3, labels=['a', 'b', 'c'])
     >>> otp.run(data)

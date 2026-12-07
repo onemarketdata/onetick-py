@@ -97,7 +97,7 @@ class _DtAccessor(_Accessor):
         --------
         >>> data = otp.Ticks(X=[otp.dt(2019, 1, 1, 1, 1, 1),
         ...                     otp.dt(2019, 2, 2, 2, 2, 2)])
-        >>> data['Y'] = data['X'].dt.date()     # OTdirective: snippet-name: timestamp operations.date;
+        >>> data['Y'] = data['X'].dt.date()
         >>> df = otp.run(data)
         >>> df[['X', 'Y']]
                             X          Y

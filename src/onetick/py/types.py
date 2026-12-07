@@ -568,7 +568,6 @@ class string(str, metaclass=_inner_string):  # type: ignore[misc]
 
     Setting the type of the existing field:
 
-    >>> # OTdirective: skip-snippet:;
     >>> t = otp.Tick(A='a')
     >>> t = t.table(A=otp.string[10])
     >>> t.schema
@@ -576,7 +575,6 @@ class string(str, metaclass=_inner_string):  # type: ignore[misc]
 
     Example of truncation column value to set string length.
 
-    >>> # OTdirective: skip-snippet:;
     >>> t['A'] *= 100
     >>> t['B'] = t['A'].str.len()
     >>> otp.run(t)
@@ -2121,7 +2119,7 @@ def is_time_type(time):
     True
     >>> is_time_type(type(5))   # OTdirective: skip-example: ;
     False
-    >>> is_time_type(datetime.datetime(2019, 1, 1))  # OTdirective: snippet-name: types.is time;
+    >>> is_time_type(datetime.datetime(2019, 1, 1))
     True
     """
     time = time if inspect.isclass(time) else type(time)

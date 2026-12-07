@@ -285,7 +285,7 @@ def high(self, *args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.high(['X'], 2)     # OTdirective: snippet-name: Aggregations.high tick;
+    >>> data = data.high(['X'], 2)
     >>> otp.run(data)
                          Time  X
     0 2003-12-01 00:00:01.500  3
@@ -300,7 +300,7 @@ def low(self, *args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 2, 3, 4], offset=[0, 1000, 1500, 3000])
-    >>> data = data.low(['X'], 2)      # OTdirective: snippet-name: Aggregations.low tick;
+    >>> data = data.low(['X'], 2)
     >>> otp.run(data)
                      Time  X
     0 2003-12-01 00:00:00  1
@@ -318,7 +318,7 @@ def first(self, *args, **kwargs):
     Get first tick:
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.first()    # OTdirective: snippet-name: Aggregations.first;
+    >>> data = data.first()
     >>> otp.run(data)
             Time  X
     0 2003-12-01  1
@@ -354,7 +354,7 @@ def last(self, *args, **kwargs):
     Get last tick:
 
     >>> data = otp.Ticks(X=[1, 2, 3, 4])
-    >>> data = data.last()     # OTdirective: snippet-name: Aggregations.last;
+    >>> data = data.last()
     >>> otp.run(data)
                          Time  X
     0 2003-12-01 00:00:00.003  4
@@ -387,7 +387,7 @@ def distinct(self: 'Source', *args, **kwargs):
     Examples
     --------
     >>> data = otp.Ticks(X=[1, 3, 1, 5, 3])
-    >>> data = data.distinct('X')   # OTdirective: snippet-name: Aggregations.distinct;
+    >>> data = data.distinct('X')
     >>> otp.run(data)
             Time  X
     0 2003-12-04  1
@@ -693,7 +693,6 @@ def process_by_group(
     Examples
     --------
 
-    >>> # OTdirective: snippet-name: Arrange.group.single output;
     >>> t = otp.Ticks(X=[1, 1, 2, 2],
     ...               Y=[1, 2, 3, 4])
     >>>
@@ -726,14 +725,13 @@ def process_by_group(
     ...     source = source.first()
     ...     source['FIRST_X'] = source['X']
     ...     return source, source2
-    >>> # OTdirective: snippet-name: Arrange.group.multiple output;
     >>> group_1, group_2 = t.process_by_group(func, group_by=['Y'])
     >>> otp.run(group_1)
                          Time  X  FIRST_X  Y
     0 2003-12-01 00:00:00.000  1        1  1
     1 2003-12-01 00:00:00.001  1        1  2
     2 2003-12-01 00:00:00.003  2        2  3
-    >>> otp.run(group_2)    # OTdirective: skip-snippet:;
+    >>> otp.run(group_2)
                          Time  X  LAST_X  Y
     0 2003-12-01 00:00:00.001  1       1  2
     1 2003-12-01 00:00:00.002  2       2  1

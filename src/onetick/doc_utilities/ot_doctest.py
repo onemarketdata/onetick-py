@@ -5,18 +5,6 @@ import inspect
 from typing import Union, Optional
 
 
-def snippet_name(example: Union[doctest.Example, str], value):
-    if isinstance(example, doctest.Example):
-        example.name = value    # type: ignore
-    return example
-
-
-def skip_snippet(example: Union[doctest.Example, str], value):
-    if isinstance(example, doctest.Example):
-        example.skip_snippet = True    # type: ignore
-    return example
-
-
 def skip_example(example, value, caller=None):
     if caller is not None and value != '' and value != caller:  # do nothing if caller passed and value not caller
         return example
@@ -26,9 +14,7 @@ def skip_example(example, value, caller=None):
     return None
 
 
-OT_DIRECTIVES = {'skip-example': skip_example,
-                 'snippet-name': snippet_name,
-                 'skip-snippet': skip_snippet}
+OT_DIRECTIVES = {'skip-example': skip_example}
 
 
 def register_ot_directive(directive, fun):
@@ -138,3 +124,27 @@ class OTDoctestParser(doctest.DocTestParser):
         examples = super().parse(*args, **kwargs)
         res = [apply_directive(x, self.caller) for x in examples]
         return res
+
+
+def _format_example(example: doctest.Example) -> str:
+    lines = []
+    for i, line in enumerate(example.source.strip().split('\n')):
+        lines.append(('>>> ' if i == 0 else '... ') + line)
+    lines.append(example.want)
+    return '\n'.join(lines)
+
+
+def parse_string(string: str, caller: Optional[str] = None) -> str:
+    """
+    Applies OT directives to all examples in ``string``
+    and returns ``string`` without directive comments and skipped examples.
+    """
+    res = []
+    for item in OTDoctestParser(caller=caller).parse(string):
+        if isinstance(item, doctest.Example):
+            if getattr(item, 'skip', False) or not item.source.strip():
+                continue
+            res.append(_format_example(item))
+        elif item is not None:
+            res.append(item)
+    return ''.join(res)

@@ -50,7 +50,7 @@ def drop(self: 'Source', columns: list[Any], inplace=False) -> Optional['Source'
     >>> data = otp.Ticks(X1=[1, 2, 3],
     ...                  X2=[3, 2, 1],
     ...                  A1=["A", "A", "A"])
-    >>> data = data.drop("X1")  # OTdirective: snippet-name: Arrange.drop.one field;
+    >>> data = data.drop("X1")
     >>> otp.run(data)
                          Time  X2 A1
     0 2003-12-01 00:00:00.000   3  A
@@ -62,7 +62,7 @@ def drop(self: 'Source', columns: list[Any], inplace=False) -> Optional['Source'
     >>> data = otp.Ticks(X1=[1, 2, 3],
     ...                  X2=[3, 2, 1],
     ...                  A1=["A", "A", "A"])
-    >>> data = data.drop(r"X\d+")   # OTdirective: snippet-name: Arrange.drop.regex;
+    >>> data = data.drop(r"X\d+")
     >>> otp.run(data)
                          Time A1
     0 2003-12-01 00:00:00.000  A
@@ -71,7 +71,6 @@ def drop(self: 'Source', columns: list[Any], inplace=False) -> Optional['Source'
 
     Both column names and regular expressions can be specified at the same time:
 
-    >>> # OTdirective: snippet-name: Arrange.drop.multiple;
     >>> data = otp.Ticks(X1=[1, 2, 3],
     ...                  X2=[3, 2, 1],
     ...                  Y1=[1, 2, 3],
@@ -90,7 +89,7 @@ def drop(self: 'Source', columns: list[Any], inplace=False) -> Optional['Source'
 
     >>> data = otp.Ticks({"COLUMN.A": [1, 2, 3], "COLUMN1A": [3, 2, 1],
     ...                   "COLUMN1B": ["a", "b", "c"], "COLUMN2A": ["c", "b", "a"]})
-    >>> data = data.drop("COLUMN.A")    # OTdirective: skip-snippet:;
+    >>> data = data.drop("COLUMN.A")
     >>> otp.run(data)
                          Time  COLUMN1A COLUMN1B COLUMN2A
     0 2003-12-01 00:00:00.000         3        a        c
@@ -99,7 +98,7 @@ def drop(self: 'Source', columns: list[Any], inplace=False) -> Optional['Source'
 
     >>> data = otp.Ticks({"COLUMN.A": [1, 2, 3], "COLUMN1A": [3, 2, 1],
     ...                   "COLUMN1B": ["a", "b", "c"], "COLUMN2A": ["c", "b", "a"]})
-    >>> data = data.drop("(COLUMN.A)")  # OTdirective: skip-snippet:;
+    >>> data = data.drop("(COLUMN.A)")
     >>> otp.run(data)
                          Time COLUMN1B
     0 2003-12-01 00:00:00.000        a

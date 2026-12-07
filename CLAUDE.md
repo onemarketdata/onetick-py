@@ -106,9 +106,8 @@ Outside of `onetick/py`: `src/locator_parser/` (locator file parser) and `src/on
 - Docstring examples are tests.
   Their namespace (`otp`, a default session with predefined databases, `doctest_resources/`)
   is set up in `src/onetick/py/conftest.py`; add needed databases or modules there.
-- Docstring directives:
-  - `# OTdirective: snippet-name: <name>;` names a Jupyter snippet (names must be unique).
-  - `# OTdirective: skip-example: ;` hides an example from docs but still runs it as a test.
+- Docstring directive `# OTdirective: skip-example: ;` hides an example from docs
+  but still runs it as a test.
 
 ## Contribution rules
 

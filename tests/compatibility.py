@@ -285,3 +285,9 @@ def is_special_symbols_supported():
     # if the queried range contains days with no loaded archive
     return _is_min_build_or_version(None, None,
                                     20260924120000, min_update_number=1)
+
+
+def is_generic_join_all_supported():
+    # couldn't find it in ReleaseNotes.txt
+    return _is_min_build_or_version(None, None,
+                                    20261121120000)

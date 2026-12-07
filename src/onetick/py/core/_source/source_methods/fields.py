@@ -59,7 +59,7 @@ def table(self: 'Source', inplace=False, strict: bool = True, **schema) -> Optio
     >>> data = otp.Ticks(X1=[1, 2, 3],
     ...                  X2=[3, 2, 1],
     ...                  A1=["A", "A", "A"])
-    >>> data = data.table(X2=int, A1=str)   # OTdirective: snippet-name: Arrange.set schema;
+    >>> data = data.table(X2=int, A1=str)
     >>> otp.run(data)
                          Time  X2 A1
     0 2003-12-01 00:00:00.000   3  A
@@ -536,14 +536,13 @@ def update(self: 'Source', if_set, else_set=None, where=1, inplace=False) -> 'So
 
     Columns can be updated with this method:
 
-    >>> # OTdirective: snippet-name: Arrange.conditional update;
     >>> t = otp.Ticks({'X': [1, 2, 3],
     ...                'Y': [4, 5, 6],
     ...                'Z': [1, 0, 1]})
     >>> t = t.update(if_set={'X': t['X'] + t['Y']},
     ...              else_set={'X': t['X'] - t['Y']},
     ...              where=t['Z'] == 1)
-    >>> otp.run(t) # OTdirective: snippet-example;
+    >>> otp.run(t)
                          Time  X  Y  Z
     0 2003-12-01 00:00:00.000  5  4  1
     1 2003-12-01 00:00:00.001 -3  5  0

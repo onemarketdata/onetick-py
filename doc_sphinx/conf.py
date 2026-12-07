@@ -74,7 +74,8 @@ extensions = [
 # Disable llms-full.txt, we create it manually in build.sh
 llms_txt_full_file = False
 # links to markdown files instead
-llms_txt_uri_template = "https://docs.pip.distribution.sol.onetick.com/{docname}.html.md"
+llms_txt_base_url = f"https://docs.pip.distribution.sol.onetick.com/release/{version}/"
+llms_txt_uri_template = llms_txt_base_url + "{docname}.html.md"
 
 # sphinx_markdown_builder
 markdown_http_base = 'https://docs.pip.distribution.sol.onetick.com'

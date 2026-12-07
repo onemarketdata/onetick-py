@@ -165,7 +165,7 @@ def eval(query, symbol=None, start=None, end=None,
     >>> main = main[['PRICE', 'SIZE']][:3]
     >>> main['SYMBOL_NAME'] = main.Symbol.name
     >>> main = otp.merge([main], symbols=otp.eval(fsq))
-    >>> otp.run(main)  # OTdirective: snippet-name: eval with symbols;
+    >>> otp.run(main)
                                Time   PRICE  SIZE SYMBOL_NAME
     0 2024-02-01 04:00:00.008283417  186.50     6        AAPL
     1 2024-02-01 04:00:00.008290927  185.59     1        AAPL

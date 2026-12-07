@@ -79,7 +79,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.to timestamp;
         >>> data = otp.Tick(X='5/17/22-11:10:56.123456789')
         >>> data['Y'] = data['X'].str.to_datetime('%m/%d/%y-%H:%M:%S.%J', 'Europe/London')
         >>> otp.run(data)
@@ -158,7 +157,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         -------
-        >>> # OTdirective: snippet-name: string.token;
         >>> data = otp.Tick(X='US_COMP::TRD')
         >>> data['Y'] = data['X'].str.token(':', -1)
         >>> otp.run(data)
@@ -215,7 +213,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.match;
         >>> data = otp.Ticks(X=['hello', 'there were 77 ticks'])
         >>> data['Y'] = data['X'].str.match(r'\d\d')
         >>> otp.run(data)
@@ -268,7 +265,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.len;
         >>> data = otp.Ticks(X=['hello', 'world!'])
         >>> data['LEN'] = data['X'].str.len()
         >>> otp.run(data)
@@ -309,7 +305,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.contains;
         >>> data = otp.Ticks(X=['hello', 'world!'])
         >>> data['CONTAINS'] = data['X'].str.contains('hel')
         >>> otp.run(data)
@@ -319,7 +314,6 @@ class _StrAccessor(_Accessor):
 
         Other columns can be used as parameter ``substr`` too:
 
-        >>>  # OTdirective: snippet-name: string.contains another field;
         >>> data = otp.Ticks(X=['hello', 'big', 'world!'],
         ...                  Y=['hel', 'wor', 'wor'])
         >>> data['CONTAINS'] = data['X'].str.contains(data['Y'])
@@ -331,7 +325,6 @@ class _StrAccessor(_Accessor):
 
         This method can also be used for filtering:
 
-        >>>  # OTdirective: snippet-name: string.contains as a filter;
         >>> data = otp.Ticks(X=['Hello', 'World'])
         >>> with_substr, wo_substr = data[data['X'].str.contains('Hel')]
         >>> otp.run(with_substr)
@@ -361,7 +354,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.trim;
         >>> data = otp.Ticks(X=['  Hello', 'World  '])
         >>> data['X'] = data['X'].str.trim()
         >>> otp.run(data)
@@ -430,7 +422,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.lower;
         >>> data = otp.Ticks(X=['HeLlO', 'wOrLd!'])
         >>> data['LOW'] = data['X'].str.lower()
         >>> otp.run(data)
@@ -464,7 +455,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.upper;
         >>> data = otp.Ticks(X=['HeLlO', 'wOrLd!'])
         >>> data['UP'] = data['X'].str.upper()
         >>> otp.run(data)
@@ -499,7 +489,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.replace;
         >>> data = otp.Ticks(X=['A Table', 'A Chair', 'An Apple'])
         >>> data['Y'] = data['X'].str.replace('A', 'The')
         >>> otp.run(data)
@@ -510,7 +499,6 @@ class _StrAccessor(_Accessor):
 
         Other columns can be used as parameters too:
 
-        >>> # OTdirective: snippet-name: string.replace from field;
         >>> data = otp.Ticks(X=['A Table', 'A Chair', 'An Apple'],
         ...                  PAT=['A', 'A', 'An'],
         ...                  REPL=['The', 'Their', 'My'])
@@ -566,7 +554,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.regex replace;
         >>> data = otp.Ticks(X=['A Table', 'A Chair', 'An Apple'])
         >>> data['Y'] = data['X'].str.regex_replace('An? ', 'The ')
         >>> otp.run(data)
@@ -577,7 +564,6 @@ class _StrAccessor(_Accessor):
 
         Parameter ``replace_every`` will replace all occurrences of ``pat`` in the string:
 
-        >>> # OTdirective: snippet-name: string.regex replace all;
         >>> data = otp.Ticks(X=['A Table, A Chair, An Apple'])
         >>> data['Y'] = data['X'].str.regex_replace('An? ', 'The ', replace_every=True)
         >>> otp.run(data)
@@ -586,7 +572,6 @@ class _StrAccessor(_Accessor):
 
         Capturing groups in regular expressions is supported:
 
-        >>> # OTdirective: snippet-name: string.regex groups;
         >>> data = otp.Ticks(X=['11/12/1992', '9/22/1993', '3/30/1991'])
         >>> data['Y'] = data['X'].str.regex_replace(r'(\d{1,2})/(\d{1,2})/', r'\2.\1.')
         >>> otp.run(data)
@@ -629,7 +614,7 @@ class _StrAccessor(_Accessor):
         Examples
         --------
         >>> data = otp.Ticks(X=['ananas', 'banana', 'potato'])
-        >>> data['Y'] = data['X'].str.find('ana') # OTdirective: snippet-name: string.find;
+        >>> data['Y'] = data['X'].str.find('ana')
         >>> otp.run(data)
                              Time       X  Y
         0 2003-12-01 00:00:00.000  ananas  0
@@ -638,7 +623,6 @@ class _StrAccessor(_Accessor):
 
         Other columns can be used as parameter ``sub`` too:
 
-        >>> # OTdirective: snippet-name: string.find field value;
         >>> data = otp.Ticks(X=['Ananas', 'Banana', 'Potato'], sub=['Ana', 'anan', 'ato'])
         >>> data['Y'] = data['X'].str.find(data['sub'])
         >>> otp.run(data)
@@ -701,7 +685,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.repeat;
         >>> data = otp.Ticks(X=['Banana', 'Ananas', 'Apple'])
         >>> data['X'] = data['X'].str.repeat(3)
         >>> otp.run(data)
@@ -712,7 +695,6 @@ class _StrAccessor(_Accessor):
 
         Other columns can be used as parameter ``repeats`` too:
 
-        # OTdirective: snippet-name: string.repeat from a field;
         >>> data = otp.Ticks(X=['Banana', 'Ananas', 'Apple'], TIMES=[1, 3, 2])
         >>> data['Y'] = data['X'].str.repeat(data['TIMES'])
         >>> otp.run(data)
@@ -733,7 +715,6 @@ class _StrAccessor(_Accessor):
 
         ``repeat`` does the same thing as multiplication by a non-negative int:
 
-        >>> # OTdirective: snippet-name: string.repeat by multiplication;
         >>> data = otp.Ticks(X=['Banana'], N=[2])
         >>> data['X2'] = data['X'] * data['N']
         >>> data['X3'] = data['X'] * 3
@@ -789,7 +770,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.regex extract;
         >>> data = otp.Ticks(X=['Mr. Smith: +1348 +4781', 'Ms. Smith: +8971'])
         >>> data['TEL'] = data['X'].str.extract(r'\+\d{4}')
         >>> otp.run(data)
@@ -799,7 +779,6 @@ class _StrAccessor(_Accessor):
 
         You can specify the group to extract in the ``rewrite`` parameter:
 
-        >>> # OTdirective: snippet-name: string.regex extract group;
         >>> data = otp.Ticks(X=['Mr. Smith: 1992/12/22', 'Ms. Smith: 1989/10/15'])
         >>> data['BIRTH_YEAR'] = data['X'].str.extract(r'(\d{4})/(\d{2})/(\d{2})', rewrite=r'birth year: \1')
         >>> otp.run(data)
@@ -809,7 +788,6 @@ class _StrAccessor(_Accessor):
 
         You can use a column as a ``rewrite`` or ``pat`` parameter:
 
-        >>> # OTdirective: snippet-name: string.regex extract from field;
         >>> data = otp.Ticks(X=['Kelly, Mr. James', 'Wilkes, Mrs. James', 'Connolly, Miss. Kate'],
         ...                  PAT=['(Mrs?)\\.', '(Mrs?)\\.', '(Miss)\\.'],
         ...                  REWRITE=['Title 1: \\1', 'Title 2: \\1', 'Title 3: \\1'])
@@ -822,7 +800,6 @@ class _StrAccessor(_Accessor):
 
         Case of the extracted string can be changed by adding ``l`` and ``u`` to extract group:
 
-        >>> # OTdirective: snippet-name: string.regex extract caseless;
         >>> data = otp.Ticks(NAME=['mr. BroWn', 'Ms. smITh'])
         >>> data['RESULT'] = data['NAME'].str.extract(r'(m)([rs]\. )([a-z])([a-z]*)', r'\u1\l2\u3\l4', caseless=True)
         >>> otp.run(data)
@@ -875,7 +852,6 @@ class _StrAccessor(_Accessor):
 
         Examples
         --------
-        >>> # OTdirective: snippet-name: string.substring;
         >>> data = otp.Ticks(X=['abcdef', '12345     '], START_INDEX=[2, 1], N=[2, 3])
         >>> data['FIRST_3'] = data['X'].str.substr(0, 3)
         >>> data['LAST_3'] = data['X'].str.substr(-3, rtrim=True)

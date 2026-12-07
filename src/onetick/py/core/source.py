@@ -1348,21 +1348,21 @@ class Source:
         Adding column 'B' directly with onetick.query EP.
 
         >>> data = otp.Tick(A=1)
-        >>> data.sink(otq.AddField(field='B', value=2)) # OTdirective: skip-snippet:;
-        >>> otp.run(data) # OTdirective: skip-snippet:;
+        >>> data.sink(otq.AddField(field='B', value=2))
+        >>> otp.run(data)
                 Time  A  B
         0 2003-12-01  1  2
 
         But we can't use this column with `onetick.py` methods yet:
 
-        >>> data['C'] = data['B'] # OTdirective: skip-snippet:; # doctest: +ELLIPSIS
+        >>> data['C'] = data['B'] # doctest: +ELLIPSIS
         Traceback (most recent call last):
          ...
         AttributeError: There is no 'B' column
 
         We should manually change source's schema:
 
-        >>> data.schema.update(B=int) # OTdirective: skip-snippet:;
+        >>> data.schema.update(B=int)
         >>> data['C'] = data['B']
         >>> otp.run(data)
                 Time  A  B  C
@@ -1690,7 +1690,6 @@ class Source:
         >>> data.sink(otq.AddField(field='Z', value='5'))
         >>> data.columns(skip_meta_fields=True)
         {'A': <class 'int'>, 'B': <class 'str'>}
-        >>> # OTdirective: snippet-name: Arrange.schema.set;
         >>> data.set_schema(A=int, B=str, Z=int)
         >>> data.columns(skip_meta_fields=True)
         {'A': <class 'int'>, 'B': <class 'str'>, 'Z': <class 'int'>}

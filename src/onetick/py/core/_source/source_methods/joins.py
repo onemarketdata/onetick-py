@@ -343,7 +343,6 @@ def join_with_collection(
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Special functions.join with collection.without query;
     >>> data = otp.Tick(A=1)
     >>> data.state_vars['TICK_SET'] = otp.state.tick_set('LATEST_TICK', 'B', otp.Tick(B=1, C='STR'))
     >>> data = data.join_with_collection('TICK_SET')
@@ -351,7 +350,6 @@ def join_with_collection(
             Time  B    C  A
     0 2003-12-01  1  STR  1
 
-    >>> # OTdirective: snippet-name: Special functions.join with collection.with query and params;
     >>> data = otp.Ticks(A=[1, 2, 3, 4, 5],
     ...                  B=[2, 2, 3, 3, 3])
     >>> data.state_vars['TICK_LIST'] = otp.state.tick_list()
@@ -375,7 +373,6 @@ def join_with_collection(
 
     Join last standing quote from each exchange to trades:
 
-    >>> # OTdirective: snippet-name: Special functions.join with collection.standing quotes per exchange;
     >>> trd = otp.Ticks(offset=[1000, 2000, 3000, 4000, 5000],
     ...                 PRICE=[10.1, 10.2, 10.15, 10.23, 10.4],
     ...                 SIZE=[100, 50, 100, 60, 200])
@@ -651,7 +648,6 @@ def join_with_query(
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Special functions.join with query.with an otp data source;
     >>> joined = otp.Ticks(Y=[-1])
     >>> joined = joined.update(dict(Y=1), where=(joined.Symbol.name == 'a'))
     >>> data = otp.Ticks(X=[1, 2],
@@ -665,7 +661,7 @@ def join_with_query(
     >>> joined = otp.Ticks(ADDED=[-1])
     >>> joined = joined.update({'ADDED': 1}, where=(joined.Symbol.name == '3'))  # symbol name is always string
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4])
-    >>> data = data.join_with_query(joined, how='inner', symbol=(data['A'] + data['B']))  # OTdirective: skip-snippet:;
+    >>> data = data.join_with_query(joined, how='inner', symbol=(data['A'] + data['B']))
     >>> otp.run(data)
                          Time  ADDED  A  B
     0 2003-12-01 00:00:00.000      1  1  2
@@ -675,7 +671,7 @@ def join_with_query(
 
     >>> joined = otp.Ticks(ADDED=[otp.Source.Symbol.name])
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4])
-    >>> data = data.join_with_query(joined, how='inner', symbol='XX')    # OTdirective: skip-snippet:;
+    >>> data = data.join_with_query(joined, how='inner', symbol='XX')
     >>> otp.run(data)
                          Time ADDED  A  B
     0 2003-12-01 00:00:00.000    XX  1  2
@@ -688,7 +684,6 @@ def join_with_query(
     ...     t = t.update(dict(TYPE='three'), where=(symbol.name == '3'))  # symbol is always converted to string
     ...     t['TYPE'] = symbol['PREF'] + t['TYPE'] + symbol['POST']
     ...     return t
-    >>> # OTdirective: snippet-name: Special functions.join with query.with a function
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4])
     >>> data = data.join_with_query(func, how='inner', symbol=(data['A'] + data['B'], dict(PREF='_', POST='$')))
     >>> otp.run(data)
@@ -703,7 +698,6 @@ def join_with_query(
     ...     t = otp.Ticks(TYPE=['six'])
     ...     t['TYPE'] = symbol['PREF'] + t['TYPE'] + symbol['POST']
     ...     return t
-    >>> # OTdirective: snippet-name: 'Source' operations.join with query.source as symbol;
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4], PREF=['_', '$'], POST=['$', '_'])
     >>> data = data.join_with_query(func, how='inner', symbol=data)
     >>> otp.run(data)
@@ -719,7 +713,6 @@ def join_with_query(
     ...     t = t.update({'TYPE': 'three'}, where=(symbol.name == '3'))  # symbol is always converted to string
     ...     t['TYPE'] = pref + t['TYPE'] + post
     ...     return t
-    >>> # OTdirective: snippet-name: Special functions.join with query.with a function that takes params;
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4])
     >>> data = data.join_with_query(func, how='inner', symbol=(data['A'] + data['B']),
     ...                             params={'pref': '_', 'post': '$'})
@@ -735,7 +728,6 @@ def join_with_query(
     ...     t = t.update({'TYPE': 'three'}, where=(symbol.name == '3'))  # symbol is always converted to string
     ...     t['TYPE'] = pref + t['TYPE'] + post
     ...     return t
-    >>> # OTdirective: snippet-name: Special functions.join with query.with a function that takes params from fields;
     >>> data = otp.Ticks(A=[1, 2], B=[2, 4], PREF=['^', '_'], POST=['!', '$'])
     >>> data = data.join_with_query(func, how='inner', symbol=(data['A'] + data['B']),
     ...                             params={'pref': data['PREF'] + '.', 'post': data['POST']})
@@ -746,7 +738,6 @@ def join_with_query(
 
     You can specify ``start`` and ``end`` time of the query, otherwise time interval of the main query will be used:
 
-    >>> # OTdirective: snippet-name: Special functions.join with query.passing start/end times;
     >>> joined = otp.Ticks(Y=[1, 2])
     >>> data = otp.Ticks(X=[1, 2])
     >>> data = data.join_with_query(joined, how='inner',
@@ -806,7 +797,6 @@ def join_with_query(
 
     Use ``keep_time`` parameter to keep or rename original timestamp column:
 
-    >>> # OTdirective: snippet-name: Special functions.join with query.keep the timestamps of the joined ticks;
     >>> d = otp.Ticks(Y=[1, 2])
     >>> data = otp.Ticks(X=[1, 2])
     >>> res = data.join_with_query(d, how='inner', keep_time="ORIG_TIME")

@@ -67,7 +67,7 @@ def _get_widest_type(left, right):
     Examples
     --------
 
-    >>> class MyInt(int):   # OTdirective: skip-snippet:;
+    >>> class MyInt(int):
     ...     pass
     >>> class MyFloat(float):
     ...     pass
@@ -90,7 +90,7 @@ def _get_widest_type(left, right):
     <class '...MyInt'>
     <class '...MyFloat'>
 
-    >>> from onetick.py import types as ott     # OTdirective: skip-snippet:;
+    >>> from onetick.py import types as ott
     >>> class MyString(str):
     ...     pass
     >>> (_get_widest_type(str, MyString),
@@ -98,11 +98,11 @@ def _get_widest_type(left, right):
     ...  _get_widest_type(MyString, ott.string[15]))  # doctest: +ELLIPSIS
     (<class 'onetick.py.core.column_operations._methods.op_types.MyString'>, string[15], None)
 
-    >>> from onetick.py import types as ott     # OTdirective: skip-snippet:;
+    >>> from onetick.py import types as ott
     >>> _get_widest_type(int, ott.msectime), _get_widest_type(int, ott.nsectime)
     (None, None)
 
-    >>> from onetick.py import types as ott     # OTdirective: skip-snippet:;
+    >>> from onetick.py import types as ott
     >>> class MyTime(ott.OTPBaseTimeStamp):
     ...     pass
     >>> class MyNSec(ott.nsectime):

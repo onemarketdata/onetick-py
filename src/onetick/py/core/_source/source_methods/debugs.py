@@ -224,7 +224,6 @@ def dump(
 
     Examples
     --------
-    >>> # OTdirective: skip-snippet:;
     >>> data.dump(label='Debug point', where=data['PRICE'] > 99.3, columns=['PRICE', 'QTY'])    # doctest: +SKIP
     >>> data.dump(columns="X", callback=lambda x: x.first(), label="first")     # doctest: +SKIP
     """

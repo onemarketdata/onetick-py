@@ -32,7 +32,6 @@ def split(self: 'Source', expr, cases, default=False) -> tuple['Source', ...]:
 
     Examples
     --------
-    >>> # OTdirective: snippet-name: Source operations.split;
     >>> data = otp.Ticks(X=[0.33, -5.1, otp.nan, 9.4])
     >>> r1, r2, r3 = data.split(data['X'], [otp.nan, otp.range(0, 100)], default=True)
     >>> otp.run(r1)

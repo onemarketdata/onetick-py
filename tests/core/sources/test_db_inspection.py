@@ -1,6 +1,10 @@
+import os
+
+import pandas as pd
 import pytest
 
 import onetick.py as otp
+from onetick.py.otq import otq
 
 
 DB_NAME = 'TEST_DB_INSPECTION_DB'
@@ -13,6 +17,13 @@ LOADED_DB_NAME = 'TEST_DB_INSPECTION_LOADED_DB'
 LOADED_DATES = [otp.dt(2003, 12, 1), otp.dt(2003, 12, 2), otp.dt(2003, 12, 5)]
 
 TICK_TYPES_DB_NAME = 'TEST_DB_INSPECTION_TICK_TYPES_DB'
+
+DEFAULT_SCHEMA_DB_NAME = 'TEST_DB_INSPECTION_DEFAULT_SCHEMA_DB'
+REALTIME_DB_NAME = 'TEST_DB_INSPECTION_REALTIME_DB'
+DEFAULT_SCHEMAS = {
+    'TT1': 'double PRICE, int SIZE',
+    'TT2': 'long QTY',
+}
 
 
 @pytest.fixture(scope='module', autouse=True)
@@ -159,3 +170,116 @@ class TestShowArchiveStats:
         src = otp.ShowArchiveStats()
         df = otp.run(src, symbols=f'{LOADED_DB_NAME}::S', **self.RUN_KWARGS)
         assert list(df['TOTAL_TICKS']) == [1, 1, 1]
+
+
+class TestDbShowCorrectionStatus:
+    def test_default(self):
+        src = otp.DbShowCorrectionStatus(operation_id='123', db=LOADED_DB_NAME)
+        df = otp.run(src)
+        check_schema(src, df)
+        assert df.empty
+
+    def test_errors(self):
+        with pytest.raises(ValueError, match="Parameter 'operation_id' must be set"):
+            otp.DbShowCorrectionStatus(operation_id='')
+        with pytest.raises(ValueError, match="can't have the database name"):
+            otp.DbShowCorrectionStatus(operation_id='123', db=LOADED_DB_NAME, symbol=f'{LOADED_DB_NAME}::S')
+        with pytest.raises(ValueError, match="must have the database name"):
+            otp.DbShowCorrectionStatus(operation_id='123', symbol='S')
+        with pytest.raises(ValueError, match="'db' can't be set if parameter 'symbol' is not a string"):
+            otp.DbShowCorrectionStatus(operation_id='123', db=LOADED_DB_NAME, symbol=otp.Ticks(SYMBOL_NAME=['S']))
+
+
+@pytest.fixture(name='default_schema_db', scope='module')
+def fixture_default_schema_db(m_session, tmp_path_factory):
+    db = otp.DB(
+        DEFAULT_SCHEMA_DB_NAME,
+        db_properties={'default_schema_dir': str(tmp_path_factory.mktemp('default_schema_dir'))},
+    )
+    m_session.use(db)
+    for tick_type, schema in DEFAULT_SCHEMAS.items():
+        src = otp.Source(otq.DbModifyDefaultTickTypes(tick_type_field=tick_type, schema=schema))
+        src.tick_type('ANY')
+        otp.run(src, symbols=f'{DEFAULT_SCHEMA_DB_NAME}::')
+    return DEFAULT_SCHEMA_DB_NAME
+
+
+skip_on_windows = pytest.mark.skipif(
+    os.name == 'nt', reason='DB/MODIFY_DEFAULT_TICK_TYPES needs privileges to create symlinks on Windows',
+)
+
+
+class TestDbShowDefaultTickTypes:
+    @skip_on_windows
+    @pytest.mark.skipif(bool(os.getenv('OTP_WEBAPI_TEST_MODE')),
+                        reason='Bug in onetick.query_webapi: parameter TICK_TYPE of DB/MODIFY_DEFAULT_TICK_TYPES '
+                               'is passed as TICK_TYPE_FIELD')
+    def test_default(self, default_schema_db):
+        src = otp.DbShowDefaultTickTypes(db=default_schema_db)
+        df = otp.run(src)
+        check_schema(src, df)
+        assert list(zip(df['TICK_TYPE'], df['FIELD_NAME'])) == [('TT1', 'PRICE'), ('TT1', 'SIZE'), ('TT2', 'QTY')]
+
+    @skip_on_windows
+    @pytest.mark.skipif(bool(os.getenv('OTP_WEBAPI_TEST_MODE')),
+                        reason='Bug in onetick.query_webapi: parameter TICK_TYPE of DB/MODIFY_DEFAULT_TICK_TYPES '
+                               'is passed as TICK_TYPE_FIELD')
+    def test_tick_type_name(self, default_schema_db):
+        src = otp.DbShowDefaultTickTypes(tick_type_name='TT2')
+        df = otp.run(src, symbols=f'{default_schema_db}::')
+        assert list(zip(df['TICK_TYPE'], df['FIELD_NAME'], df['TYPE'])) == [('TT2', 'QTY', 'INT64')]
+
+    def test_errors(self):
+        with pytest.raises(ValueError, match="can't have the database name"):
+            otp.DbShowDefaultTickTypes(db=DB_NAME, symbol=f'{DB_NAME}::S')
+        with pytest.raises(ValueError, match="must have the database name"):
+            otp.DbShowDefaultTickTypes(symbol='S')
+        with pytest.raises(ValueError, match="'db' can't be set if parameter 'symbol' is not a string"):
+            otp.DbShowDefaultTickTypes(db=DB_NAME, symbol=otp.Ticks(SYMBOL_NAME=['S']))
+
+
+class TestDbShowRealtimeStats:
+    def test_default(self):
+        src = otp.DbShowRealtimeStats(db=LOADED_DB_NAME)
+        df = otp.run(src)
+        check_schema(src, df)
+        assert len(df) == 1
+        assert df.iloc[0][list(src.schema)].tolist() == [0, 0, 0]
+
+    def test_realtime(self, m_session):
+        m_session.use(otp.DB(REALTIME_DB_NAME,
+                             db_properties={'memory_db_dir': otp.utils.TmpDir()},
+                             db_feed={'type': 'memdb'}))
+        last_tick_time = pd.Timestamp.now(tz='GMT').floor('ms')
+        start = (last_tick_time - pd.Timedelta(seconds=1)).tz_localize(None)
+        data = otp.Ticks(X=[1, 2], offset=[0, 1000])
+        # date=None means writing into the memory database
+        data = data.write(REALTIME_DB_NAME, symbol='S', tick_type='TT', date=None)
+        otp.run(data, start=start, end=start + otp.Minute(1), timezone='GMT')
+
+        src = otp.DbShowRealtimeStats()
+        df = otp.run(src, symbols=f'{REALTIME_DB_NAME}::')
+        assert df['REALTIME_DB_PRESENT_FLAG'][0] == 1
+        assert df['LATEST_TICK_TV_SEC'][0] == int(last_tick_time.timestamp())
+        assert df['LATEST_TICK_TV_USEC'][0] == last_tick_time.microsecond
+
+    def test_errors(self):
+        with pytest.raises(ValueError, match="can't have the database name"):
+            otp.DbShowRealtimeStats(db=DB_NAME, symbol=f'{DB_NAME}::S')
+        with pytest.raises(ValueError, match="must have the database name"):
+            otp.DbShowRealtimeStats(symbol='S')
+        with pytest.raises(ValueError, match="'db' can't be set if parameter 'symbol' is not a string"):
+            otp.DbShowRealtimeStats(db=DB_NAME, symbol=otp.Ticks(SYMBOL_NAME=['S']))
+
+
+class TestDbGetSymbolOffsets:
+    def test_default(self):
+        src = otp.DbGetSymbolOffsets(db=LOADED_DB_NAME, tick_type='TT')
+        df = otp.run(src, symbols='S', start=otp.dt(2003, 11, 29), end=otp.dt(2003, 12, 8))
+        check_schema(src, df)
+        assert list(df['DATADATE']) == [20031201, 20031202, 20031205]
+        assert all(data_file.endswith('data_unassigned') for data_file in df['DATA_FILE'])
+
+    def test_errors(self):
+        with pytest.raises(ValueError, match="Parameter 'tick_type' must be set"):
+            otp.DbGetSymbolOffsets(db=LOADED_DB_NAME)
