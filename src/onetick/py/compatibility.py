@@ -393,7 +393,7 @@ def _is_apply_rights_supported():
 def is_zero_concurrency_supported():
     # 20240312: Implemented 0032157:
     # Add support for automatic assignment of concurrency to the queries, if concurrency is set to special value '0'
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.26, 20251217195357,
                                     20240501000000)
 
 
@@ -502,7 +502,7 @@ def _is_join_with_query_symbol_time_otq_supported():
     # milliseconds since 1970/01/01 00:00:00 GMT, is ignored
     # 20250219: Implemented 0035092: passing otq param _SYMBOL_TIME should be just like setting symbol_date
     # to the equivalent value, except in YYYYMMDDhhmmss format
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.26, 20251217195357,
                                     20250227120000)
 
 

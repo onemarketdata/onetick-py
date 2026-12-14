@@ -137,7 +137,7 @@ def is_duplicating_quotes_not_supported():
 
 def are_quotes_in_query_params_supported():
     # Fixed 0033318: onetick.query package passes quoted otq parameters without quotes
-    return _is_min_build_or_version(None, None, 20240530120000, min_update_number=1)
+    return _is_min_build_or_version(1.26, 20251217195357, 20240530120000, min_update_number=1)
 
 
 def is_concurrent_cache_is_fixed():
@@ -171,7 +171,7 @@ def is_all_fields_when_ticks_exit_window_supported():
 
 def _is_supported_pnl_realized_buy_sell_flag_bin():
     # 20240429: Implemented 0032683: Enhance PNL_REALIZED EP for BUY_SELL_FLAG field to support also 0 and 1
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.26, 20251217195357,
                                     20240530120000)
 
 
@@ -232,7 +232,7 @@ def is_double_nan_supported_when_the_result_type_is_decimal():
     # OTDEV-37217
     # 20251114: Fixed OTDEV-37217: CASE built-in function produces 0
     # when the result is double NAN and the result type is DECIMAL
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.26, 20251217195357,
                                     20251218120000)
 
 
@@ -259,19 +259,19 @@ def is_show_last_tick_descriptor_supported():
 def is_query_auto_termination_time_limit_fixed():
     # OTDEV-38939: set_query_auto_termination_time_limit() does not work for onetick.query
     # OTDEV-38967: Query auto termination time limit query property should have a string value
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.26, 20260826060442,
                                     20260814120000)
 
 
 def is_date_name_fixed():
     # OTDEV-39669: DATENAME returns 0 for millisecond and nanosecond date part
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.27, 20261116184907,
                                     20260924120000, min_update_number=2)
 
 
 def is_map_range_supported():
     # OTDEV-39097: Add MAP_RANGE built-in function
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.27, 20261116184907,
                                     20260814120000)
 
 
@@ -283,7 +283,7 @@ def is_special_symbols_supported():
     # BUILD_rel_20260924_update1:
     # 20261002: Fixed OTDEV-39650: _ALL_DATA_ queries might fail with a "meta_data does not exist" error
     # if the queried range contains days with no loaded archive
-    return _is_min_build_or_version(None, None,
+    return _is_min_build_or_version(1.27, 20261116184907,
                                     20260924120000, min_update_number=1)
 
 

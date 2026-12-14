@@ -10,6 +10,20 @@
 
 ### Removed
 
+## [1.225.0] - 2026-12-14
+
+### Added
+
+### Changed
+
+### Fixed
+
+- Fixed OneTick release versions in compatibility checks
+- Improved `otp.run` documentation related to dictionary input
+- Fixed `SharesOutstanding` tests
+
+### Removed
+
 ## [1.224.0] - 2026-12-07
 
 ### Added
