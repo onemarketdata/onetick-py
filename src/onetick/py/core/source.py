@@ -1806,6 +1806,11 @@ class Source:
         save_snapshot,
         write_text,
         write_iceberg,
+        write_raw,
+        write_smtp,
+        write_odbc,
+        write_amqp,
+        write_solace,
     )
     from ._source.source_methods.renames import (  # type: ignore[misc]
         _add_prefix_and_suffix,

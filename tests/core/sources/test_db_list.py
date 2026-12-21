@@ -42,6 +42,8 @@ class TestShowDbList:
         df = otp.run(src)
         assert DB_NAME in set(df['DATABASE_NAME'])
 
+    @pytest.mark.skipif(not otp.compatibility._is_show_db_list_show_description_supported(),
+                        reason="show_description is not supported")
     def test_show_description(self):
         src = otp.ShowDbList(show_description=True)
         df = otp.run(src)

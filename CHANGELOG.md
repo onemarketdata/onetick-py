@@ -10,6 +10,29 @@
 
 ### Removed
 
+## [1.226.0] - 2026-12-21
+
+### Added
+
+- Support python 3.15
+- Add python 3.15 WebAPI test
+- Add `write_raw`, `write_smtp`, `write_odbc`, `write_amqp` and `write_solace` methods
+- Add `otp.config.default_compression`
+
+### Changed
+
+- Use `otp.config.default_compression` in compatibility checks queries
+
+### Fixed
+
+- Fixed compatibility tests
+- Fixed parameter `threshold` in `otp.Source.diff` on latest OneTick versions
+- Fixed `bestex-py` pipeline
+
+### Removed
+
+- RAG and vector search JS removed from this documentation, now it is supplied by the RAG server.
+
 ## [1.225.0] - 2026-12-14
 
 ### Added

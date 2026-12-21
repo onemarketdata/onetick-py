@@ -509,7 +509,7 @@ class _Aggregation(ABC):
         return isinstance(self, _AllColumnsAggregation)
 
 
-class _AggregationTSType(_Aggregation):
+class _AggregationTSType(_Aggregation, ABC):
 
     FIELDS_MAPPING = deepcopy(_Aggregation.FIELDS_MAPPING)
     FIELDS_MAPPING['time_series_type'] = 'TIME_SERIES_TYPE'
@@ -540,7 +540,7 @@ class _AggregationTSType(_Aggregation):
         super().__init__(column, *args, **kwargs)
 
 
-class _AggregationTSSelection(_Aggregation):
+class _AggregationTSSelection(_Aggregation, ABC):
 
     FIELDS_MAPPING = deepcopy(_Aggregation.FIELDS_MAPPING)
     FIELDS_MAPPING['selection'] = 'SELECTION'
@@ -554,7 +554,7 @@ class _AggregationTSSelection(_Aggregation):
         super().__init__(column, *args, **kwargs)
 
 
-class _FloatAggregation(_Aggregation):
+class _FloatAggregation(_Aggregation, ABC):
 
     require_type = (int, float, ott._inf, ott.decimal)
 
@@ -563,7 +563,7 @@ class _FloatAggregation(_Aggregation):
     """
 
 
-class _KeepTs(_Aggregation):
+class _KeepTs(_Aggregation, ABC):
 
     def __init__(self, *args, keep_timestamp=True, **kwargs):
         super().__init__(*args, **kwargs)
@@ -585,7 +585,7 @@ class _KeepTs(_Aggregation):
         return res
 
 
-class _ExpectLargeInts(_Aggregation):
+class _ExpectLargeInts(_Aggregation, ABC):
     FIELDS_MAPPING = deepcopy(_Aggregation.FIELDS_MAPPING)
     FIELDS_MAPPING['large_ints'] = 'EXPECT_LARGE_INTS'
     FIELDS_MAPPING['null_int_val'] = 'NULL_INT_VAL'
@@ -643,7 +643,7 @@ class _ExpectLargeInts(_Aggregation):
         return res
 
 
-class _ExpectDecimals(_Aggregation):
+class _ExpectDecimals(_Aggregation, ABC):
     FIELDS_MAPPING = deepcopy(_Aggregation.FIELDS_MAPPING)
     FIELDS_MAPPING['expect_decimals'] = 'EXPECT_DECIMALS'
     FIELDS_DEFAULT = deepcopy(_Aggregation.FIELDS_DEFAULT)

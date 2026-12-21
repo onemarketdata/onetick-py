@@ -1136,3 +1136,707 @@ def write_iceberg(
     if not propagate_input_ticks:
         self.schema.set(**{})
     return self
+
+
+@inplace_operation
+def write_raw(
+    self: 'Source',
+    /,
+    database: str,
+    *,
+    location: str = 'PRIMARY',
+    mount: str = 'mount1',
+    context: str | None = None,
+    propagate_ticks: bool = True,
+    symbol_name_field: str | None = None,
+    tick_type_field: str | None = None,
+    tick_type_name: str | None = None,
+    correction_type_field: str | None = None,
+    allow_concurrent_write: bool = False,
+    submit_cep_heartbeats: bool = True,
+    keep_symbol_name_and_tick_type: bool = True,
+    use_context_of_query: bool = False,
+    auto_flush_interval: int = 1000,
+    inplace: bool = False,
+):
+    """
+    Writes the input tick series to a raw data file in native format.
+
+    The location of the raw data file is set via ``context``, ``database``, ``location``, and ``mount`` parameters.
+
+    The symbol name and tick type are retrieved
+    from fields mentioned in ``symbol_name_field`` and ``tick_type_field`` parameters.
+    If they are not set, symbol name and tick type are used,
+    and if they are empty (which can, for example, happen after merging),
+    for symbol name, **SYMBOL_NAME** field content is retrieved
+    and for tick type, **TICK_TYPE** field content is retrieved.
+
+    Writing to VDB is also supported.
+    In that case symbols will be partitioned and written to corresponding database mounts.
+
+    .. note::
+
+        :meth:`write_raw` needs write permissions set in ACL file.
+
+    Parameters
+    ----------
+    database: str
+        The name of the database into which data should be written.
+    location: str
+        The raw data location within the database.
+
+        Default is ``PRIMARY``.
+    mount: str
+        The name of the mount.
+        If set to ``auto_assign``, mount name will be assigned automatically.
+        Mount name auto-assignment is only supported when this EP is used inside otq transformer query
+        and when the database into which this EP is writing has ``AUTO_DISCOVER_MOUNTS=true``.
+        In all other cases, ``auto_assign`` gets converted to ``mount1``.
+
+        Default is ``mount1``.
+    context: str
+        The context used to look up the database.
+
+        Default is :attr:`otp.config.context <onetick.py.configuration.Config.context>`.
+    propagate_ticks: bool
+        Switches propagation of the ticks. Default is True.
+    symbol_name_field: str
+        The name of the field which contains the symbol name.
+        If this parameter is not set (default), then ticks symbol name is used.
+        If it is empty, an attempt is made to retrieve the symbol name from the field named **SYMBOL_NAME**.
+    tick_type_field: str
+        The name of the field that contains the tick type.
+        If this parameter is not set (default), the tick type is used,
+        and if it is empty, an attempt is made to retrieve the tick type from the field named **TICK_TYPE**.
+    tick_type_name: str
+        The tick type that will be assigned to ticks.
+    correction_type_field: str
+        The name of the field that contains the correction type.
+        This field will be removed.
+        If this parameter is not set (default), no corrections will be submitted.
+        Value of this field will determine if the tick is a correction and if so which type of correction it is:
+
+            * 1 - cancellation
+            * 2 - correction
+            * 8 - insertion
+            * other value - regular tick
+
+    allow_concurrent_write: bool
+        Allows different queries running on the same tick server to write concurrently
+        to the same ``context/database/location/mount/file``.
+        In this mode tick timestamps will be set to system current time
+        to satisfy the non-decreasing timestamp order requirement of the raw data files.
+        Additionally, a heartbeat will be recorded into a raw data file once every second.
+
+        Default is False.
+    submit_cep_heartbeats: bool
+        This parameter determines whether input heartbeats are recorded into a raw data file.
+        Despite the name of this parameter, it applies to any heartbeats on the input,
+        regardless of whether the query is a CEP query or is an otq transformer,
+        or this EP receives heartbeats generated within a query.
+        If the value of this parameter is set to True (default),
+        those input heartbeats get submitted into a raw data file.
+        The timestamps of those input heartbeats get preserved,
+        except when ``allow_concurrent_write`` parameter is set to True.
+        In the latter case, the timestamps of input heartbeats become set to the system current time.
+        If the value of this parameter is set to False,
+        the heartbeats on the input of this EP are not submitted into a raw data file.
+
+        Notice that, regardless of the value of this parameter,
+        generated by this event processor heartbeats will be recorded into a raw data file at least once a second.
+
+        Default is True.
+    keep_symbol_name_and_tick_type: bool
+        If this parameter is set to False,
+        then fields containing symbol name and tick type are removed.
+        These field names are read from ``symbol_name_field`` and ``tick_type_field`` input parameters.
+        If they are not set, the default field names **SYMBOL_NAME** and **TICK_TYPE** are used.
+
+        Default is True.
+    use_context_of_query: bool
+        If this parameter is set to True and the ``context`` parameter is not set,
+        EP uses the context of the query instead of the default value of the ``context`` parameter.
+        Default is False.
+    auto_flush_interval: int
+        Specifies the auto flush interval in milliseconds for the underlying raw writer.
+        Default is 1000.
+    inplace: bool
+        A flag controls whether operation should be applied inplace.
+        If ``inplace=True``, then it returns nothing. Otherwise method
+        returns a new modified object.
+
+    See also
+    --------
+    | **WRITE_TO_RAW** OneTick event processor
+
+    Examples
+    --------
+
+    Create raw database:
+
+    >>> db = otp.DB('TEST_RAW_DB', db_raw_data=[{
+    ...     'id': 'PRIMARY',
+    ...     'prefix': 'DATA.',
+    ...     'locations': [{'mount': 'mount1'}]
+    ... }])
+    >>> session.use(db)
+
+    Write some ticks to the raw database TEST_RAW_DB:
+
+    >>> data = otp.Tick(A=1)
+    >>> data = data.write_raw(database='TEST_RAW_DB')
+    >>> otp.run(data)
+            Time  A
+    0 2003-12-01  1
+    """
+    self.sink(
+        otq.WriteToRaw(
+            database=database,
+            location=location,
+            mount=mount,
+            context=context or otp.config.context or 'DEFAULT',
+            propagate_ticks=propagate_ticks,
+            symbol_name_field=symbol_name_field or '',
+            tick_type_field=tick_type_field or '',
+            tick_type_name=tick_type_name or '',
+            correction_type_field=correction_type_field or '',
+            allow_concurrent_write=allow_concurrent_write,
+            submit_cep_heartbeats=submit_cep_heartbeats,
+            keep_symbol_name_and_tick_type=keep_symbol_name_and_tick_type,
+            use_context_of_query=use_context_of_query,
+            auto_flush_interval=auto_flush_interval,
+        )
+    )
+    if not propagate_ticks:
+        self.schema.set(**{})
+    return self
+
+
+@inplace_operation
+def write_smtp(
+    self: 'Source',
+    /,
+    *,
+    msg_body_field_name: str | None = None,
+    sender: str | None = None,
+    to: str | list[str] | None = None,
+    cc: str | list[str] | None = None,
+    bcc: str | list[str] | None = None,
+    subject: str | None = None,
+    propagate_ticks: bool = True,
+    treat_connection_errors_as_warnings: bool = False,
+    logging_level: int = 2,
+    inplace: bool = False,
+):
+    """
+    Writes the input tick series into SMTP.
+
+    It requires access control, by default.
+
+    ::
+
+        <event_processors>
+        <ep id="OMD::WRITE_TO_SMTP" EXECUTE_ACCESS="true" />
+        </event_processors>
+
+    In addition, you need to add the following entries to the main configuration file:
+
+    ::
+
+        LOAD_SMTP_UDEP = True
+        SMTP.SERVER
+        SMTP.ENCRYPTION_TYPE -- OPENSSL/NONE (default OPENSSL)
+        SMTP.PORT (default 465 if ENCRYPTION_TYPE is OPENSSL else 25)
+        SMTP.ACCOUNT
+        SMTP.PASSWORD
+
+    Parameters
+    ----------
+    msg_body_field_name: str
+        The field name which value should go as a message body.
+
+        It is not necessary to fill this if the input tick fields count is one.
+        The input field type should be either string or :class:`~onetick.py.types.varstring`.
+    sender: str
+        Changes the value of the *MAIL FROM* header and the sender's
+        address in the body of the email.
+
+        If it matches the name of the field and the field is either string or
+        :class:`~onetick.py.types.varstring`, then the field's value is used.
+    to: str
+        Receivers, represented as a comma-separated string or list of strings.
+
+        If any element in the list matches the name of the field and the field
+        is either string or :class:`~onetick.py.types.varstring`, then the field's value is used.
+    cc: str
+        CC Receivers, represented as a comma-separated string or list of strings.
+
+        If any element in the list matches the name of the field and the field
+        is either string or :class:`~onetick.py.types.varstring`, then the field's value is used.
+    bcc: str
+        BCC Receivers, represented as a comma-separated string or list of strings.
+
+        If any element in the list matches the name of field and the field is
+        either string or :class:`~onetick.py.types.varstring`, then the field's value is used.
+    subject: str
+        Subject of the message.
+
+        If it matches the name of the field and the field
+        is either string or :class:`~onetick.py.types.varstring`, then the field's value is used.
+    propagate_ticks: bool
+        Switches on the propagation of ticks. If set to True (default), ticks are propagated.
+    treat_connection_errors_as_warnings: bool
+        If set to True, connection errors are treated as warnings.
+        Default: False
+    logging_level: int
+        Specifies the logging level.
+        Possible values are 0 (lowest), 1, 2, 3 (highest).
+        Default: 2
+    inplace: bool
+        A flag controls whether operation should be applied inplace.
+        If ``inplace=True``, then it returns nothing. Otherwise method
+        returns a new modified object.
+
+    See also
+    --------
+    | **WRITE_TO_SMTP** OneTick event processor
+
+    Examples
+    --------
+
+    Some default values are provided by default ACL and configuration file,
+    so we only need to add missing configuration options:
+
+    >>> config = otp.Config(                                # doctest: +SKIP
+    ...     variables={                                     # doctest: +SKIP
+    ...         'SMTP.SERVER': 'smtp.gmail.com',            # doctest: +SKIP
+    ...         'SMTP.ACCOUNT': 'john.doe@gmail.com',       # doctest: +SKIP
+    ...         'SMTP.PASSWORD': 'abcd efgh ijkl mnop',     # doctest: +SKIP
+    ...     },                                              # doctest: +SKIP
+    ... )                                                   # doctest: +SKIP
+    >>> s = otp.Session(config)                             # doctest: +SKIP
+
+    Run the query to send an email to the following address:
+
+    >>> data = otp.Tick(A='hello world')                    # doctest: +SKIP
+    >>> data = data.write_smtp(to='john.doe@gmail.com')     # doctest: +SKIP
+    >>> otp.run(data)                                       # doctest: +SKIP
+            Time            A
+    0 2003-12-01  hello world
+    """
+    if msg_body_field_name and msg_body_field_name not in self.schema:
+        raise ValueError(f"Field msg_body_field_name='{msg_body_field_name}' is not in schema")
+
+    if isinstance(to, list):
+        to = ','.join(to)
+    if isinstance(cc, list):
+        cc = ','.join(cc)
+    if isinstance(bcc, list):
+        bcc = ','.join(bcc)
+
+    self.sink(
+        otq.Omd_writeToSmtp(
+            msg_body_field_name=msg_body_field_name or '',
+            sender=sender or '',
+            to=to or '',
+            cc=cc or '',
+            bcc=bcc or '',
+            subject=subject or '',
+            propagate_ticks=propagate_ticks,
+            treat_connection_errors_as_warnings=treat_connection_errors_as_warnings,
+            logging_level=logging_level,
+        )
+    )
+    if not propagate_ticks:
+        self.schema.set(**{})
+    return self
+
+
+@inplace_operation
+def write_odbc(
+    self: 'Source',
+    /,
+    table: str,
+    *,
+    dsn: str | None = None,
+    connection_string: str | None = None,
+    authentication_type: str = 'Username/Password',
+    user: str | None = None,
+    password: str | None = None,
+    fields: str | None = None,
+    propagate_ticks: bool = True,
+    tz: str | None = None,
+    max_varlen_data_length: int = 0,
+    transaction_interval_units: str = 'seconds',
+    transaction_interval: int = 0,
+    transaction_boundary_criteria: Union[str, 'otp.Operation', None] = None,
+    boundary_tick_transaction: str = 'new',
+    numeric_scale: int = 8,
+    inplace: bool = False,
+):
+    """
+    Writes the input tick series to an ODBC-supported database.
+
+    To be able to run it, you need to have an ODBC driver manager
+    available on your box (comes with Windows OS; *unixodbc* package may need to be installed on Unix OS).
+
+    In addition, the following entry needs to be added to the main configuration file:
+
+    ::
+
+        LOAD_ODBC_UDF=true
+
+    Supports transactions. If transactions are enabled all the changes
+    in the transaction interval will we rolled back in case of any error in the query.
+
+    Parameters
+    ----------
+    table: str
+        Table to insert into. The value of this parameter should be a
+        fully qualified table name, i.e., should include database name, owner, etc.
+    dsn: str
+        The name of an *ODBC DSN* to query.
+    connection_string: str
+        Connection string that should be used to connect to the ODBC driver.
+        If this parameter is used,
+        the ``dsn``, ``user``, ``password`` and ``authentication_type`` parameters should not be set.
+    authentication_type: str
+        Possible values:
+
+        * ``Username/Password`` (default): The specified username and password will be used
+          to connect to the ODBC driver.
+        * ``System``: In this case, a trusted connection to the ODBC driver will be used.
+          If authentication is enabled in the server configuration file,
+          the client will be authenticated and the client's credentials will be used for connection;
+          otherwise, server credentials will be used.
+
+    user: str
+        The connection user name. Ignored if ``authentication_type='System'``.
+    password: str
+        The connection password. Ignored if ``authentication_type='System'``.
+    fields: str
+        Fields to insert.
+
+        Field names must match the attributes of an
+        input tick and match the fields in the table they are inserted
+        into (also by case if the ODBC data source is case sensitive).
+        Table fields must have sufficient size but their types can be different from
+        the types of the fields in the tick.
+        If type conversion is possible it will be performed.
+        If this parameter is empty (default), all attributes of an input tick will be inserted.
+        If **TIMESTAMP** is present in the field list, the value will be taken from a tick field if such field is
+        present, primary tick timestamp will be used otherwise.
+    propagate_ticks: bool
+        Switches propagation of the ticks. If set to True (default), ticks will be propagated.
+    tz: str
+        Destination time zone used to convert time and date fields of the tick.
+        Default is :attr:`otp.config.tz <onetick.py.configuration.Config.tz>`.
+    max_varlen_data_length: int
+        Some ODBC data sources require specifying maximum length of variable length fields.
+        A check will be performed, if the driver does need this value all variable length values
+        larger than the specified value will be truncated.
+        If the driver doesn't need the maximum length this parameter will be ignored.
+    transaction_interval_units: str
+        Specifies the units for the size of the transaction interval.
+        The units can be either ``seconds``, ``ticks``, ``flexible``, ``none``.
+
+        * When the units are set to ``seconds`` (default), input tick series must be sorted by timestamp.
+          Only one input stream is allowed, use merge in case of multiple symbols.
+        * Units can't be set to ``ticks`` for historical queries.
+        * When the units are set to ``flexible``, ``transaction_boundary_criteria`` can be specified.
+          Only one input stream is allowed, use merge in case of multiple symbols.
+        * When set to ``none``, transactions are disabled,
+          ``transaction_boundary_criteria`` must be empty and ``transaction_interval`` set to 0 in that case.
+
+    transaction_interval: int
+        Determines the length of each transaction, depending on value of ``transaction_interval_units``.
+        If set to 0, all the ticks will be submitted in a single transaction.
+
+        * If ``transaction_interval_units`` is set to ``seconds``, the
+          transactions are defined by a ``[start_time, end_time]`` pairs of timestamps,
+          where end time is greater than start time by the specified amount of seconds.
+          Whenever the timestamp of the received tick is out of this time range,
+          the transaction is committed and a new one is started.
+        * If ``transaction_interval_units`` is set to ``ticks``, the
+          transaction size is defined by the N number of ticks. Each
+          transaction, except the last one, will contain N ticks.
+          The last transaction can contain less than N ticks.
+
+    transaction_boundary_criteria: str or :class:`~onetick.py.Operation`
+        This specifies criteria for when to commit a transaction.
+
+    boundary_tick_transaction: str
+
+        * If set to ``previous``:
+            * When ``transaction_interval_units`` is set to ``flexible``, the tick
+              that matches the criteria and thus causes the commit of current
+              transaction and start of a new one belongs to the transaction being
+              committed.
+            * When ``transaction_interval_units`` is set to ``seconds``, the tick
+              timestamp of which is equal to the end time of transaction interval
+              belongs to the transaction being committed.
+        * If set to ``new``:
+            * When ``transaction_interval_units`` is set to ``flexible``, the tick
+              that matches the criteria will be the last tick in current transaction.
+            * When ``transaction_interval_units`` is set to ``seconds``, the tick
+              timestamp of which is equal to the end time of transaction interval
+              will be the last tick in current transaction.
+
+    numeric_scale: int
+        Scale (number of digits after the decimal point) for the *OT_DECIMAL128* fields.
+        Precision (total number of digits) is always set to 34.
+        Default: 8
+    inplace: bool
+        A flag controls whether operation should be applied inplace.
+        If ``inplace=True``, then it returns nothing. Otherwise method
+        returns a new modified object.
+
+    See also
+    --------
+    | **WRITE_TO_ODBC** OneTick event processor
+    | :class:`otp.ODBC <onetick.py.ODBC>`
+
+    Examples
+    --------
+
+    Write ticks to the ODBC database:
+
+    >>> data = otp.Ticks(A=[1, 2, 3])                                         # doctest: +SKIP
+    >>> data = data.write_odbc(table='TEST_WRITE_EXAMPLE', dsn='testdb_dsn',  # doctest: +SKIP
+    ...                        max_varlen_data_length=10)                     # doctest: +SKIP
+    >>> otp.run(data)                                                         # doctest: +SKIP
+                         Time  A
+    0 2003-12-01 00:00:00.000  1
+    1 2003-12-01 00:00:00.001  2
+    2 2003-12-01 00:00:00.002  3
+
+    Read them back:
+
+    >>> data = otp.ODBC(dsn='testdb_dsn', sql='select * from TEST_WRITE_EXAMPLE')  # doctest: +SKIP
+    >>> otp.run(data)                                                              # doctest: +SKIP
+                         Time  A
+    0 2003-12-01 00:00:00.000  1
+    1 2003-12-01 00:00:00.001  2
+    2 2003-12-01 00:00:00.002  3
+    """
+    if not dsn and not connection_string:
+        raise ValueError("One of the parameters 'dsn' or 'connection_string' must be specified")
+
+    if dsn and connection_string:
+        raise ValueError("Parameters 'dsn' and 'connection_string' can't be used together")
+
+    if fields is None:
+        # for some reason empty string (default OneTick value) will write all fields except TIMESTAMP to the database
+        # so let's specify them manually to include TIMESTAMP by default
+        fields = ','.join(['TIMESTAMP', *list(self.schema)])
+
+    self.sink(
+        otq.Omd_writeToOdbc(
+            table=table or '',
+            dsn=dsn or '',
+            connection_string=connection_string or '',
+            authentication_type=authentication_type,
+            user=user or '',
+            password=password or '',
+            fields=fields or '',
+            propagate_ticks=propagate_ticks,
+            tz=tz or otp.config.tz or 'GMT',
+            max_varlen_data_length=max_varlen_data_length,
+            transaction_interval_units=transaction_interval_units.upper(),
+            transaction_interval=transaction_interval,
+            transaction_boundary_criteria=transaction_boundary_criteria or '',
+            boundary_tick_transaction=boundary_tick_transaction.upper(),
+            numeric_scale=numeric_scale,
+        )
+    )
+    if not propagate_ticks:
+        self.schema.set(**{})
+    return self
+
+
+@inplace_operation
+def write_amqp(
+    self: 'Source',
+    /,
+    broker_address: str,
+    target_address: str,
+    *,
+    amqp_version: str = 'amqp1.0',
+    asynch_publishing: bool = True,
+    connection_options: str | None = None,
+    msg_format: str = 'name_value_pairs',
+    authentication_method: str | None = None,
+    propagate_ticks: bool = True,
+    inplace: bool = False,
+):
+    """
+    Publishes incoming ticks to AMQP broker (e.g. *Apache Qpid*).
+
+    To use this event processor this configuration
+    variable should be set in the main configuration file as follows:
+
+    ::
+
+        LOAD_AMQP=true
+
+    Parameters
+    ----------
+    broker_address: str
+        The address of the broker, represented as ``host:port``.
+    target_address: str
+        The target in AMQP broker to collect data from.
+        Supports *Apache Qpid* address format.
+    amqp_version: str
+        The AMQP version. Valid values are: ``amqp0-10`` and ``amqp1.0`` (default).
+    asynch_publishing:
+        Specifies whether asynchronous publishing is enabled (default) or not.
+    connection_options: str
+        Represents a list of options for the connection to the broker.
+        To see a complete list of the available connection options, see the OneTick AMQP Collector documentation.
+    msg_format: str
+        Specifies the output format.
+
+        * In case of ``name_value_pairs`` (default), each
+          tick is converted into a sequence of name-value pairs.
+        * In case of ``string_val_of_single_field``
+          the single field of the tick will be converted into string.
+          EP throws an exception when gets ticks that consist of more than one field.
+
+    authentication_method: str
+        Specifies the authentication method to be used to establish the connection to the broker.
+    propagate_ticks: bool
+        Switches propagation of the ticks. If set to True (default), ticks will be propagated.
+    inplace: bool
+        A flag controls whether operation should be applied inplace.
+        If ``inplace=True``, then it returns nothing. Otherwise method
+        returns a new modified object.
+
+    See also
+    --------
+    | **WRITE_TO_AMQP** OneTick event processor
+
+    Examples
+    --------
+
+    Write ticks to the AMQP server to the 'hello-world' queue:
+
+    >>> data = otp.Ticks(A=[1, 2, 3])                            # doctest: +SKIP
+    >>> data = data.write_amqp('localhost:5672', 'hello-world')  # doctest: +SKIP
+    >>> otp.run(data)                                            # doctest: +SKIP
+                         Time  A
+    0 2003-12-01 00:00:00.000  1
+    1 2003-12-01 00:00:00.001  2
+    2 2003-12-01 00:00:00.002  3
+    """
+    self.sink(
+        otq.Omd_writeToAmqp(
+            propagate_ticks=propagate_ticks,
+            broker_address=broker_address,
+            target_address=target_address,
+            amqp_version=amqp_version,
+            asynch_publishing=asynch_publishing,
+            connection_options=connection_options or '',
+            msg_format=msg_format.upper(),
+            authentication_method=authentication_method,
+        )
+    )
+    if not propagate_ticks:
+        self.schema.set(**{})
+    return self
+
+
+@inplace_operation
+def write_solace(
+    self: 'Source',
+    /,
+    hostname: str,
+    vpn: str,
+    endpoint: str,
+    *,
+    username: str | None = None,
+    password: str | None = None,
+    endpoint_type: str = 'queue',
+    delivery_mode: str = 'guaranteed',
+    msg_format: str = 'name_value_pairs',
+    tick_descriptor_resend_interval: int | None = None,
+    propagate_ticks: bool = True,
+    inplace: bool = False,
+):
+    """
+    Publishes incoming ticks to a Solace broker.
+
+    Parameters
+    ----------
+    hostname: str
+        The IP address (or host name) to connect to.
+    vpn: str
+        The name of the Message VPN to attempt to join when connecting to the broker.
+    endpoint: str
+        Endpoint name, depending on used ``delivery_mode`` this is
+        either topic name (if ``direct`` mode is used)
+        or queue name (if ``guaranteed`` mode is used).
+    username: str
+        The username required for authentication.
+    password: str
+        The password required for authentication.
+    endpoint_type: str
+        The type of endpoint: ``queue`` or ``topic``.
+    delivery_mode: str
+        Specifies the delivery mode: ``direct`` or ``guaranteed``.
+    msg_format: str
+        Specifies the output format.
+
+        * In case of ``name_value_pairs`` (default), each tick is converted into a sequence of name-value pairs.
+        * In case of ``binary``, ticks are sent in binary format with occasional tick descriptor submissions.
+          This format is required if the subscriber is OneTick application.
+          If another application is going to subscribe for the published data,
+          ``name_value_pairs`` should be used to receive self-descriptive ticks.
+        * In case of ``string_val_of_single_field`` the single field of the tick will be converted into string.
+          EP throws an exception when gets ticks that consist of more than one field.
+          Note that ``binary`` format provides better performance.
+
+    tick_descriptor_resend_interval: int
+        Sets an interval to resend tick descriptor for each time series.
+    propagate_ticks: bool
+        Switches propagation of the ticks. If set to True (default), ticks will be propagated.
+    inplace: bool
+        A flag controls whether operation should be applied inplace.
+        If ``inplace=True``, then it returns nothing. Otherwise method
+        returns a new modified object.
+
+    See also
+    --------
+    | **WRITE_TO_SOLACE** OneTick event processor
+
+    Examples
+    --------
+
+    Write ticks to the Solace broker:
+
+    >>> data = otp.Ticks(A=[1, 2, 3])                                    # doctest: +SKIP
+    >>> data = data.write_solace('localhost', 'vpn_name', 'queue_name')  # doctest: +SKIP
+    >>> otp.run(data)                                                    # doctest: +SKIP
+                         Time  A
+    0 2003-12-01 00:00:00.000  1
+    1 2003-12-01 00:00:00.001  2
+    2 2003-12-01 00:00:00.002  3
+    """
+    self.sink(
+        otq.Omd_writeToSolace(
+            hostname=hostname,
+            vpn=vpn,
+            endpoint=endpoint,
+            username=username or '',
+            password=password or '',
+            endpoint_type=endpoint_type.upper(),
+            delivery_mode=delivery_mode.upper(),
+            msg_format=msg_format.upper(),
+            tick_descriptor_resend_interval=(
+                tick_descriptor_resend_interval if tick_descriptor_resend_interval is not None else ''
+            ),
+            propagate_ticks=propagate_ticks,
+        )
+    )
+    if not propagate_ticks:
+        self.schema.set(**{})
+    return self

@@ -853,6 +853,14 @@ class Config:
         env_var_name='OTP_DEFAULT_ARCHIVE_FORMAT',
     )
 
+    default_compression = OtpProperty(
+        description='The type of compression used when sending the data between client and server in WebAPI mode. '
+                    'Available values are ``none``, ``gzip`` and ``zstd`` (default).',
+        base_default=None,
+        allowed_types=str,
+        env_var_name='OTP_DEFAULT_COMPRESSION',
+    )
+
 def get_options_table(cls):
     options_table = ('\n'
                      '.. csv-table::\n'

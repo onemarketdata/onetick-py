@@ -1,4 +1,3 @@
-import warnings
 from typing import Literal, get_args
 
 from onetick.py.otq import otq
@@ -153,6 +152,9 @@ class ShowDbList(Source):
         ep = otq.ShowDbList(cep_only=self._cep_only, **ep_kwargs)
         src = Source(ep)
         update_node_tick_type(src, tick_type, db)
+        # OTDEV-34678: HIDE_FROM_GUI_FLAG field is unavailable in older OneTick builds
+        # we add it manually to keep the schema consistent
+        src = src.table(HIDE_FROM_GUI_FLAG=int, strict=False)
         return src
 
 

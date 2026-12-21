@@ -131,17 +131,13 @@ def test_unsupported_join(f_session, data, unsupported_on):
 
     data = otp.agg.generic(agg_fun).apply(data)
 
-    if unsupported_on == 'same_size':
-        with pytest.raises(Exception, match='JOIN_SAME_SIZE_TS does not currently support dynamic symbol changes'):
+    if unsupported_on == 'all' and tests.compatibility.is_generic_join_all_supported():
+        df = otp.run(data)
+        assert list(df['A']) == [sum([1, 2, 3, 4, 5]) * 5]
+        assert list(df['B']) == [3]
+    else:
+        with pytest.raises(Exception, match='does not currently support dynamic symbol changes'):
             otp.run(data)
-    if unsupported_on == 'all':
-        if not tests.compatibility.is_generic_join_all_supported():
-            with pytest.raises(Exception, match='JOIN does not currently support dynamic symbol changes'):
-                otp.run(data)
-        else:
-            df = otp.run(data)
-            assert list(df['A']) == [sum([1, 2, 3, 4, 5]) * 5]
-            assert list(df['B']) == [3]
 
 
 class TestGenericAggParams:

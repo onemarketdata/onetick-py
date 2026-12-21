@@ -104,7 +104,7 @@ class Server(_LicenseBase):
         directory: str or PathLike, optional
             License directory path. Passed directory should exist. If directory is not set or
             equal to None, then temporary directory will be used.
-        reload: 0 or offsets from onetick.py, ie onetick.py.Day, Hour, Month etc
+        reload: 0 or fixed frequency offsets from onetick.py, i.e. from otp.Hour to otp.Nano
             Indicator to reload license from license server. 0 means that reload on creation,
             offset means that if license file modification time more than offset, then it will
             be updated from the server.

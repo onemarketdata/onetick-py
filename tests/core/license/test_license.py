@@ -380,7 +380,7 @@ class TestServer:
         indirect=True,
     )
     def test_reload_by_condition(self, custom_file, patched_getmtime):
-        server_license = otp.license.Server(LICENSE_MASTER, file=custom_file, reload=otp.Day(2))
+        server_license = otp.license.Server(LICENSE_MASTER, file=custom_file, reload=otp.Hour(48))
 
         with otp.Session(otp.Config(license=server_license)):
             # checking session initialization

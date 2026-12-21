@@ -73,7 +73,7 @@ class ManualDataframeCallback(CallbackBase):
         Called for each tick of the symbol.
         """
         assert self._columns is not None
-        for name in self._columns:
+        for name, values_list in self._columns.items():
             if name == 'Time':
                 value = self._convert_to_timezone(time)
             elif name not in tick:
@@ -83,7 +83,7 @@ class ManualDataframeCallback(CallbackBase):
                 if isinstance(value, datetime.datetime):
                     # datetime values are always in UTC
                     value = self._convert_to_timezone(value)
-            self._columns[name].append(value)
+            values_list.append(value)
 
     def done(self):
         """

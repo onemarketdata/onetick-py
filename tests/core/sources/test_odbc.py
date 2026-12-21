@@ -88,6 +88,8 @@ def sqlite_db(odbc_config, database_path):
             ('four', 4)
         """
     )
+    cur.execute("create table TEST_WRITE(TIMESTAMP, A bigint, B double, C text, D datetime)")
+    cur.execute("create table TEST_WRITE_EXAMPLE(TIMESTAMP, A bigint)")
     con.commit()
     cur.close()
     yield con
@@ -220,3 +222,49 @@ def test_symbols(session, sqlite_db):
     assert list(df['Time']) == [otp.dt(2022, 1, 3)] * 4
     assert list(df['A']) == ['one', 'two', 'three', 'four']
     assert list(df['B']) == [1, 2, 3, 4]
+
+
+def test_write(session, sqlite_db):
+    data = otp.ODBC(dsn='testdb_dsn', sql='select * from TEST_WRITE')
+    df = otp.run(data)
+    assert df.empty
+
+    with pytest.raises(Exception, match="missing 1 required positional argument: 'table'"):
+        otp.run(
+            otp.Tick(X=1).write_odbc()
+        )
+    with pytest.raises(Exception, match="One of the parameters 'dsn' or 'connection_string' must be specified"):
+        otp.run(
+            otp.Tick(X=1).write_odbc(table='SOME_DB')
+        )
+    with pytest.raises(Exception, match='no such table: SOME_DB'):
+        otp.run(
+            otp.Tick(X=1).write_odbc(table='SOME_DB', dsn='testdb_dsn')
+        )
+    with pytest.raises(Exception, match='Data source requires specifying maximum length of variable length fields'):
+        otp.run(
+            otp.Tick(X=1).write_odbc(table='TEST_WRITE', dsn='testdb_dsn')
+        )
+    with pytest.raises(Exception, match='Field X is not present in table TEST_WRITE'):
+        otp.run(
+            otp.Tick(X=1).write_odbc(table='TEST_WRITE', dsn='testdb_dsn', max_varlen_data_length=10)
+        )
+    data = otp.Ticks(A=[1, 2, 3],
+                     B=[4.4, 5.5, 6.6],
+                     C=['a', 'b', 'c'],
+                     D=[otp.dt(2022, 1, 1), otp.dt(2022, 1, 2), otp.dt(2022, 1, 3)])
+    data = data.write_odbc(table='TEST_WRITE', dsn='testdb_dsn', max_varlen_data_length=10)
+    write_df = otp.run(data)
+
+    data = otp.ODBC(dsn='testdb_dsn', sql='select * from TEST_WRITE')
+    read_df = otp.run(data)
+
+    assert read_df[['Time', 'A', 'B', 'C', 'D']].equals(write_df[['Time', 'A', 'B', 'C', 'D']])
+
+    # test from doctest example
+    data = otp.Ticks(A=[1, 2, 3])
+    data = data.write_odbc(table='TEST_WRITE_EXAMPLE', dsn='testdb_dsn', max_varlen_data_length=10)
+    write_df = otp.run(data)
+    data = otp.ODBC(dsn='testdb_dsn', sql='select * from TEST_WRITE_EXAMPLE')
+    read_df = otp.run(data)
+    assert read_df.equals(write_df)

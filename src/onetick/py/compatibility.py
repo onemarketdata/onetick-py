@@ -47,14 +47,12 @@ def _parse_update_info(update_info: str) -> Optional[int]:
 
 def _compare_build_string_and_number(build_string: str, build_number: int,
                                      release_format_version: int, release_string: str):
-    if release_format_version == 2:
-        build_string += '120000'
     try:
         release_build_number = int(build_string)
     except Exception:
         raise ValueError(f"Unexpected build number '{build_string}' in release string '{release_string}'")
 
-    if str(release_build_number) != str(build_number):
+    if not str(build_number).startswith(str(release_build_number)):
         raise ValueError(
             f"Different build numbers in OneTick release '{release_string}' and version: '{build_number}'"
         )
@@ -116,14 +114,35 @@ def _parse_release_string(release_string: str, build_number: int) -> OnetickVers
     raise ValueError(f"Unknown release type '{release_type}' in release string '{release_string}'")
 
 
+def _get_common_run_kwargs() -> dict:
+    # setting this is important so we don't get access error
+    qp = pyomd.QueryProperties()
+    qp.set_property_value('IGNORE_TICKS_IN_UNENTITLED_TIME_RANGE', 'TRUE')
+
+    # PY-1549
+    auth_kwargs = {
+        'username': otp.config.default_username,
+        'alternative_username': otp.config.default_auth_username,
+        'password': otp.config.default_password,
+    }
+    auth_kwargs = {k: v for k, v in auth_kwargs.items() if k in inspect.signature(otq.run).parameters}
+
+    # PY-1696
+    compression_kwargs = {}
+    if otq.webapi and otp.config.default_compression:
+        compression_kwargs = {'compression': otp.config.default_compression}
+
+    return dict(
+        query_properties=qp,
+        **auth_kwargs,
+        **compression_kwargs,
+    )
+
+
 def _get_locator_intervals(db_name, context) -> list[tuple[datetime, datetime]]:
     graph = otq.GraphQuery(otq.DbShowConfiguredTimeRanges(db_name=db_name).tick_type('ANY')
                            >> otq.Table(fields='long START_DATE, long END_DATE'))
     symbols = f'{db_name}::'
-
-    # setting this is important so we don't get access error
-    qp = pyomd.QueryProperties()
-    qp.set_property_value('IGNORE_TICKS_IN_UNENTITLED_TIME_RANGE', 'TRUE')
 
     result = otq.run(graph,
                      symbols=symbols,
@@ -132,8 +151,9 @@ def _get_locator_intervals(db_name, context) -> list[tuple[datetime, datetime]]:
                      end=datetime(2003, 12, 1),
                      # timezone is irrelevant, because times are returned as epoch numbers
                      timezone='UTC',
-                     query_properties=qp,
-                     context=context)
+                     context=context,
+                     **_get_common_run_kwargs())
+
     data = result.output(symbols).data
     if not data:
         raise RuntimeError(f"Database '{db_name}' doesn't have locations")
@@ -152,25 +172,14 @@ def _get_onetick_version(db_name, context, start, end) -> dict:
     graph = otq.GraphQuery(node.tick_type('DUMMY'))
     symbols = f'{db_name}::'
 
-    auth_kwargs = {
-        'username': otp.config.default_username,
-        'alternative_username': otp.config.default_auth_username,
-        'password': otp.config.default_password,
-    }
-    auth_kwargs = {k: v for k, v in auth_kwargs.items() if k in inspect.signature(otq.run).parameters}
-
-    # setting this is important so we don't get access error
-    qp = pyomd.QueryProperties()
-    qp.set_property_value('IGNORE_TICKS_IN_UNENTITLED_TIME_RANGE', 'TRUE')
-
     result = otq.run(graph,
                      symbols=symbols,
                      start=start,
                      end=end,
                      context=context,
-                     query_properties=qp,
                      timezone='UTC',
-                     **auth_kwargs)
+                     **_get_common_run_kwargs())
+
     data = result.output(symbols).data
     if not data:
         raise RuntimeError(f"Can't get OneTick version from database '{db_name}'")
@@ -566,3 +575,7 @@ def _is_read_from_iceberg_drop_fields_supported():
 def _is_show_last_descriptor_supported():
     # OTDEV-37283
     return hasattr(otq, 'DbShowLastTickDescriptor')
+
+
+def _is_prefer_speed_over_accuracy_supported():
+    return 'prefer_speed_over_accuracy' in otq.DbShowLoadedTimeRanges.Parameters.list_parameters()

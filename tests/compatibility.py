@@ -291,3 +291,16 @@ def is_generic_join_all_supported():
     # couldn't find it in ReleaseNotes.txt
     return _is_min_build_or_version(None, None,
                                     20261121120000)
+
+
+def is_more_show_archive_stats_supported():
+    # OTDEV-35066: Add output field NATIVE_COMPR_HEADERS_SIZE to SHOW_ARCHIVE_STATS EP
+    # OTDEV-34724: SHOW_ARCHIVE_STATS should show last modification time for an archive
+    return _is_min_build_or_version(1.26, 20251217195357,
+                                    20251010120000, min_update_number=2)
+
+
+def is_default_schema_dir_supported():
+    # OTDEV-33044: the tick type schemas stored in DEFAULT_SCHEMA_DIR should be used as default ones
+    return _is_min_build_or_version(1.25, 20241229055942,
+                                    20240812120000, min_update_number=2)

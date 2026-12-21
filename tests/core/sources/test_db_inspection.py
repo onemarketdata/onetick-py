@@ -6,6 +6,7 @@ import pytest
 import onetick.py as otp
 from onetick.py.otq import otq
 
+import tests
 
 DB_NAME = 'TEST_DB_INSPECTION_DB'
 LOCATIONS = [
@@ -102,6 +103,8 @@ class TestDbShowLoadedTimeRanges:
         df = df[df['NUM_LOADED_PARTITIONS'] > 0]
         assert list(zip(df['START_DATE'], df['END_DATE'])) == [(20031201, 20031202), (20031205, 20031205)]
 
+    @pytest.mark.skipif(not otp.compatibility._is_prefer_speed_over_accuracy_supported(),
+                        reason="prefer_speed_over_accuracy is not supported")
     def test_params(self):
         src = otp.DbShowLoadedTimeRanges(
             use_cache=False,
@@ -156,6 +159,8 @@ class TestDbShowTickTypes:
             otp.DbShowTickTypes(db=TICK_TYPES_DB_NAME, symbol=otp.Ticks(SYMBOL_NAME=['S']))
 
 
+@pytest.mark.skipif(not tests.compatibility.is_more_show_archive_stats_supported(),
+                    reason="some fields were added in latest OneTick versions")
 class TestShowArchiveStats:
     RUN_KWARGS = dict(start=otp.dt(2003, 11, 29), end=otp.dt(2003, 12, 8))
 
@@ -209,6 +214,8 @@ skip_on_windows = pytest.mark.skipif(
 )
 
 
+@pytest.mark.skipif(not tests.compatibility.is_default_schema_dir_supported(),
+                    reason="Not supported on this version of OneTick")
 class TestDbShowDefaultTickTypes:
     @skip_on_windows
     @pytest.mark.skipif(bool(os.getenv('OTP_WEBAPI_TEST_MODE')),

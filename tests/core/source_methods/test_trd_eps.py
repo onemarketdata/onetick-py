@@ -4,6 +4,9 @@ import pytest
 
 import onetick.py as otp
 
+# global marker for the whole module
+pytestmark = pytest.mark.integration
+
 
 @pytest.fixture(scope="module", autouse=True)
 def session(m_session, cloud_server):

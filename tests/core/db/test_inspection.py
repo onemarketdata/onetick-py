@@ -7,6 +7,8 @@ from onetick.py.otq import otq
 
 from onetick.py.db._inspection import databases
 
+import tests
+
 
 def cmp_lists(l1, l2):
     return all((x == y for x, y in zip(sorted(l1), sorted(l2))))
@@ -343,6 +345,8 @@ def test_description(f_session, readable_only):
 @pytest.mark.skipif(bool(os.getenv('OTP_WEBAPI_TEST_MODE')),
                     reason='Bug in onetick.query_webapi: parameter TICK_TYPE of DB/MODIFY_DEFAULT_TICK_TYPES '
                            'is passed as TICK_TYPE_FIELD')
+@pytest.mark.skipif(not tests.compatibility.is_default_schema_dir_supported(),
+                    reason="Not supported on this version of OneTick")
 def test_default_schema(f_session):
     f_session.use(otp.DB('MY_DB', db_properties={'default_schema_dir': otp.utils.TmpDir()}))
     for tick_type, schema in {'TT1': 'double PRICE, int SIZE', 'TT2': 'long QTY'}.items():

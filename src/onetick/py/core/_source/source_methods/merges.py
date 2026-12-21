@@ -115,6 +115,10 @@ def diff(self: 'Source', other: 'Source',
     threshold:
         Specifies the number of first diff ticks to propagate.
         By default all such ticks are propagated.
+
+        .. note::
+
+            This option is deprecated and ignored in new OneTick versions, may be supported in older ones.
     left_prefix:
         The prefix used in the output for fields from the left source.
     right_prefix:
@@ -209,16 +213,15 @@ def diff(self: 'Source', other: 'Source',
         if field not in self.schema or field not in other.schema:
             raise ValueError(f"Field {field} is not in schema")
 
-    if threshold is None:
-        threshold = ''  # type: ignore
-    elif threshold < 0:
-        raise ValueError("Parameter 'threshold' must be non-negative")
-
     ep_params = dict(
         fields=','.join(map(str, fields)),
         ignore=ignore,
-        threshold=threshold,
     )
+
+    if threshold is not None:
+        if threshold < 0:
+            raise ValueError("Parameter 'threshold' must be non-negative")
+        ep_params['threshold'] = threshold
 
     if non_decreasing_value_fields is not None:
         if not non_decreasing_value_fields:

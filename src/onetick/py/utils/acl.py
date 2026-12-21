@@ -80,6 +80,10 @@ def tmp_acl(clean_up=default, base_dir=default):
     data.append('<ep ID="SAVE_SNAPSHOT">')
     data.append('<allow role="Admin" />')
     data.append("</ep>")
+    data.append("")
+    data.append('<ep ID="OMD::WRITE_TO_SMTP">')
+    data.append('<allow role="Admin" />')
+    data.append("</ep>")
     data.append("</event_processors>")
 
     if os.getenv('OTP_WEBAPI_TEST_MODE'):

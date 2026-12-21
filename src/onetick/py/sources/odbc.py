@@ -209,7 +209,8 @@ class ODBC(Source):
 
         See also
         --------
-        **ODBC_QUERY** OneTick event processor
+        | **ODBC_QUERY** OneTick event processor
+        | :meth:`otp.Source.write_odbc <onetick.py.Source.write_odbc>`
 
         Examples
         --------

@@ -172,6 +172,8 @@ def tmp_config(
     data.append("ALLOW_NO_CERTIFICATE=true")
     # to be able to run otp.ODBC
     data.append("LOAD_ODBC_UDF=true")
+    # to be able to run write_smtp
+    data.append("LOAD_SMTP_UDEP=true")
 
     # # let's not strip quotes around params by default, this is the old behaviour
     # new default behaviour breaks backward-compatibility (BEXRTS-1340, BEXRTS-1342)

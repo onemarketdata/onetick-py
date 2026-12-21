@@ -199,9 +199,13 @@ class DbShowLoadedTimeRanges(Source):
     ):
         """
         For a specified database within the queried interval this event processor (EP) shows loaded tick time ranges:
-        start/end dates, start/end timestamps, number of loaded and total partitions
-        (the latter is important for virtual databases, for regular databases number of total partitions is always 1),
-        and ``IS_MEMORY_DB`` flag indicating whether interval is loaded from memory database or archive.
+
+        * start/end dates
+        * start/end timestamps
+        * number of loaded and total partitions
+          (the latter is important for virtual databases, for regular databases number of total partitions is always 1)
+        * ``IS_MEMORY_DB`` flag indicating whether interval is loaded from memory database or archive
+          (it is unavailable in older OneTick versions and set to -1 in this case).
 
         It shows the start date and end date and builds timestamps from these dates,
         with zero hour, minute, and second and with database time zone.
@@ -354,6 +358,11 @@ class DbShowLoadedTimeRanges(Source):
         ep = otq.DbShowLoadedTimeRanges(use_cache=self._use_cache, **ep_kwargs)
         src = Source(ep)
         src.tick_type(tick_type)
+        # OTDEV-35248: field IS_MEMORY_DB was unavailable in older OneTick versions
+        # we add it manually to keep the schema consistent
+        src = src.table(strict=False, **{
+            'IS_MEMORY_DB': ott._int(-1),
+        })
         return src
 
 
@@ -574,14 +583,19 @@ class ShowArchiveStats(Source):
         * **HIGHEST_LOADED_DATETIME** - the highest loaded timestamp for the queried interval (across all symbols)
         * **TOTAL_TICKS** - the number of ticks for the queried interval (across all symbols).
           Also missing in older archives and can be added using **meta_data_upgrader**.
-          If not available, -1 will be returned
+          If not available, -1 will be returned.
         * **SYMBOL_DATA_SIZE** - the size of the symbol in archive in bytes.
           This information is also missing in older archives, however the other options, it cannot later be added.
           In such cases -1 will be returned.
-        * **TOTAL_SYMBOLS** - the number of symbols for the queried interval
+        * **TOTAL_SYMBOLS** - the number of symbols for the queried interval.
+          If not available, -1 will be returned.
         * **TOTAL_SIZE** - archive size in bytes for the queried interval
           (including the garbage potentially accumulated during appends).
+          If not available, -1 will be returned.
         * **ARCHIVE_MODIFICATION_TIME** - the latest modification time of the archive.
+          If not available, 0 Unix epoch time will be returned.
+        * **NATIVE_COMPR_HEADERS_SIZE**
+          If not available, -1 will be returned.
 
         Parameters
         ----------
@@ -668,6 +682,15 @@ class ShowArchiveStats(Source):
     def base_ep(self, db=None, tick_type=utils.adaptive):
         src = Source(otq.ShowArchiveStats())
         update_node_tick_type(src, tick_type, db)
+        # these fields are unavailable in older OneTick versions
+        # we add them manually to keep the schema consistent
+        src = src.table(strict=False, **{
+            'TOTAL_TICKS': -1,
+            'TOTAL_SYMBOLS': ott._int(-1),
+            'TOTAL_SIZE': -1,
+            'ARCHIVE_MODIFICATION_TIME': ott.msectime(0),
+            'NATIVE_COMPR_HEADERS_SIZE': -1,
+        })
         return src
 
 

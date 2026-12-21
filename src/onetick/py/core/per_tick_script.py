@@ -53,6 +53,7 @@ class LocalVariable(_Operation):
         self.name = name
 
 
+# pylint: disable-next=abstract-method
 class TickDescriptorFields(_TickSequence):
     """
     Class for declaring tick descriptor fields in per-tick script.
@@ -191,6 +192,7 @@ def dynamic_tick():
     return Static(_DynamicTick(None))
 
 
+# pylint: disable-next=abstract-method
 class TickDescriptorField(_TickSequenceTickBase):
     """
     Tick descriptor field object.

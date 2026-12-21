@@ -229,10 +229,11 @@ class AccessInfo(Source):
 
         >>> data = otp.AccessInfo('event_processors')
         >>> otp.run(data)  # doctest: +ELLIPSIS, +NORMALIZE_WHITESPACE
-                Time          EP_NAME PROPERTY    VALUE ROLE
-        0 2003-12-01  COMMAND_EXECUTE   ACCESS       allowed
-        1 2003-12-01    READ_FROM_RAW   ACCESS       allowed
-        2 2003-12-01    RELOAD_CONFIG   ACCESS       allowed
+                Time             EP_NAME  PROPERTY  VALUE ROLE
+        0 2003-12-01     COMMAND_EXECUTE    ACCESS     allowed
+        1 2003-12-01  OMD::WRITE_TO_SMTP    ACCESS     allowed
+        2 2003-12-01       READ_FROM_RAW    ACCESS     allowed
+        3 2003-12-01       RELOAD_CONFIG    ACCESS     allowed
         ...
 
         Get roles of all users from the access control file:
@@ -330,4 +331,8 @@ class AccessInfo(Source):
         )
         src = Source(ep)
         update_node_tick_type(src, tick_type, db)
+        if self._info_type == 'databases':
+            # OTDEV-34596: MEMDB_ACCESS field is unavailable in older OneTick builds
+            # we add it manually to keep the schema consistent
+            src = src.table(MEMDB_ACCESS=ott.byte(-1), strict=False)
         return src

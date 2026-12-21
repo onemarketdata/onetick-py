@@ -293,7 +293,11 @@ def run(query: Union[Callable, dict, otp.Source, otp.MultiOutputSource,  # NOSON
         (Used only in WebAPI mode).
 
         The type of compression used when sending the data between client and server.
-        Available values are ``none``, ``gzip`` and ``zstd`` (default).
+        Available values are ``none``, ``gzip`` and ``zstd``.
+
+        By default, :py:attr:`otp.config.log_symbol<onetick.py.configuration.Config.default_compression>` is used
+        (which defaults to ``zstd``).
+
 
     Returns
     -------
@@ -911,6 +915,7 @@ def run(query: Union[Callable, dict, otp.Source, otp.MultiOutputSource,  # NOSON
     if bs_time_msec is not None:
         run_params['bs_time_msec'] = bs_time_msec
 
+    compression = compression or otp.config.default_compression
     if compression is not None:
         run_params['compression'] = compression
 

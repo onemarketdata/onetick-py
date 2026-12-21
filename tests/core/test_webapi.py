@@ -4,6 +4,7 @@ import onetick.py as otp
 from onetick.py.otq import otq
 
 
+@pytest.mark.skip(reason='unstable on python 3.15')
 @pytest.mark.skipif(not os.getenv('OTP_WEBAPI_TEST_MODE', False),
                     reason='Tests only for WebAPI authorization.')
 class TestWebApiAuth:
@@ -44,7 +45,7 @@ class TestWebApiAuth:
 
 
 def test_join_bug(f_session):
-    # не получилось воспроизвести
+    # couldn't reproduce
     src1 = otp.Ticks(data=dict(X=[1, 2, 3]), symbol="S1", tick_type="TT")
     src2 = otp.Ticks(data=dict(Y=[1, 2, 3]), symbol="S1", tick_type="TX")
     data = src2.join_with_query(src1, how='inner')

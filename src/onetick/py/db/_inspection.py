@@ -1216,11 +1216,6 @@ class DB:
             Parameters passed directly to :py:func:`otp.run <onetick.py.run>`.
             Only ``username``, ``alternative_username`` and ``password`` are supported.
 
-        Note
-        ----
-        Fields **LOWEST_LOADED_DATETIME** and **HIGHEST_LOADED_DATETIME** are returned in GMT timezone,
-        so the default value of parameter ``timezone`` is GMT too.
-
         See also
         --------
         **SHOW_ARCHIVE_STATS** OneTick event processor
@@ -1231,10 +1226,16 @@ class DB:
         Show stats for a particular date for a database *US_COMP_SAMPLE*:
 
         >>> db = otp.databases()['US_COMP_SAMPLE']
-        >>> db.show_archive_stats(date=otp.dt(2024, 2, 1))  # doctest: +ELLIPSIS
-                         Time      DATE  COMPRESSION_TYPE ... LOWEST_LOADED_DATETIME HIGHEST_LOADED_DATETIME ...
-        0 2024-02-01 00:00:00  20240131  NATIVE_PLUS_GZIP ...    2024-01-31 05:00:00     2024-02-01 01:15:00 ...
-        1 2024-02-01 01:30:00  20240201  NATIVE_PLUS_GZIP ...    2024-02-01 05:00:00     2024-02-02 01:15:00 ...
+        >>> db.show_archive_stats(date=otp.dt(2024, 2, 1), timezone='America/New_York')  # doctest: +ELLIPSIS
+                         Time  TOTAL_TICKS  TOTAL_SYMBOLS   TOTAL_SIZE ARCHIVE_MODIFICATION_TIME  \
+        NATIVE_COMPR_HEADERS_SIZE      DATE  COMPRESSION_TYPE TIME_RANGE_VALIDITY LOWEST_LOADED_DATETIME \
+         HIGHEST_LOADED_DATETIME  SYMBOL_DATA_SIZE
+        0 2024-02-01 00:00:00    826170303           3308  10603315515       2025-11-05 01:08:18  \
+                               -1  20240201  NATIVE_PLUS_GZIP               VALID             2024-02-01 \
+             2024-02-01 20:15:00                -1
+        1 2024-02-01 20:30:00    785761810           3289  10168367056       2025-11-05 01:06:43  \
+                               -1  20240202  NATIVE_PLUS_GZIP               VALID             2024-02-02 \
+             2024-02-02 20:15:00                -1
         """
         data = otp.ShowArchiveStats()
 
@@ -1528,7 +1529,7 @@ def databases(
         right = right.where(right['READ_ACCESS'] == 1)
     if deep_scan:
         # times bigger than datetime.max are not representable in python
-        max_dt = otp.dt(datetime.max)
+        max_dt = datetime.max
         for field in ('INTERVAL_START', 'INTERVAL_END'):
             right = right.update({field: max_dt}, where=right[field] > max_dt)
 
